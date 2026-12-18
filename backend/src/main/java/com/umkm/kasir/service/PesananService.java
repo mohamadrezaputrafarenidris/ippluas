@@ -6,6 +6,7 @@ import com.umkm.kasir.dto.request.ItemPesananRequest;
 import com.umkm.kasir.dto.response.DetailPesananResponse;
 import com.umkm.kasir.dto.response.PembayaranResponse;
 import com.umkm.kasir.dto.response.PesananResponse;
+import com.umkm.kasir.dto.response.PratinjauResponse;
 import com.umkm.kasir.event.PesananDibatalkanEvent;
 import com.umkm.kasir.event.PesananDibuatEvent;
 import com.umkm.kasir.exception.BusinessException;
@@ -13,6 +14,7 @@ import com.umkm.kasir.model.DetailPesanan;
 import com.umkm.kasir.model.Pelanggan;
 import com.umkm.kasir.model.Pembayaran;
 import com.umkm.kasir.model.Pesanan;
+import com.umkm.kasir.model.Peran;
 import com.umkm.kasir.model.Produk;
 import com.umkm.kasir.model.Promo;
 import com.umkm.kasir.model.StatusPesanan;
@@ -27,8 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -153,6 +157,60 @@ public class PesananService {
     }
 
     /**
+     * Pratinjau perhitungan pesanan: memakai validasi keranjang, hitungTotal, dan validasiPromo yang sama,
+     * TANPA menyimpan pesanan, memotong stok, atau menambah kuota promo.
+     */
+    @Transactional(readOnly = true)
+    public PratinjauResponse pratinjau(Long userId, BuatPesananRequest request) {
+        pelangganRepository.findByUserId(userId)
+                .orElseThrow(() -> BusinessException.notFound(AturanBisnis.KODE_PELANGGAN_TIDAK_DITEMUKAN));
+
+        List<ItemPesananRequest> items = (request == null) ? null : request.items();
+        stokService.validasiKeranjang(items);
+
+        List<PerhitunganService.Baris> baris = new ArrayList<>();
+        long hargaBruto = 0L;
+        for (ItemPesananRequest item : items) {
+            Produk produk = produkRepository.findById(item.produkId()).orElse(null);
+            if (produk == null || !produk.isAktif()) {
+                throw BusinessException.badRequest(AturanBisnis.KODE_PRODUK_TIDAK_TERSEDIA);
+            }
+            baris.add(new PerhitunganService.Baris(produk.getHarga(), item.jumlah()));
+            hargaBruto += produk.getHarga() * item.jumlah();
+        }
+
+        PerhitunganService.Hasil hasilAwal = perhitunganService.hitungTotal(baris, 0);
+        String kodePromo = (request == null) ? null : request.kodePromo();
+        Promo promo = promoService.validasiPromo(kodePromo, hasilAwal.subtotal());
+        int persenPromo = (promo == null) ? 0 : promo.getPersen();
+        PerhitunganService.Hasil hasil = (persenPromo == 0)
+                ? hasilAwal
+                : perhitunganService.hitungTotal(baris, persenPromo);
+
+        return new PratinjauResponse(hasil.subtotal(), hargaBruto - hasilAwal.subtotal(),
+                hasil.diskon(), hasil.pajak(), hasil.total());
+    }
+
+    /**
+     * Detail pesanan berdasarkan id: pelanggan hanya pesanan miliknya, kasir boleh semua.
+     */
+    @Transactional(readOnly = true)
+    public PesananResponse cariById(Long userId, Peran peran, Long pesananId) {
+        Pesanan pesanan = pesananRepository.findById(pesananId)
+                .orElseThrow(() -> BusinessException.notFound(AturanBisnis.KODE_PESANAN_TIDAK_DITEMUKAN));
+        if (peran == Peran.PELANGGAN) {
+            Pelanggan pelanggan = pelangganRepository.findByUserId(userId)
+                    .orElseThrow(() -> BusinessException.notFound(AturanBisnis.KODE_PELANGGAN_TIDAK_DITEMUKAN));
+            if (!pesanan.getPelangganId().equals(pelanggan.getId())) {
+                throw BusinessException.forbidden(AturanBisnis.KODE_AKSES_DITOLAK);
+            }
+        } else if (peran != Peran.KASIR) {
+            throw BusinessException.forbidden(AturanBisnis.KODE_AKSES_DITOLAK);
+        }
+        return susunResponse(pesanan);
+    }
+
+    /**
      * Pelanggan membatalkan pesanannya sendiri (hanya miliknya) dan hanya saat status MENUNGGU_BAYAR.
      */
     @Transactional
@@ -236,12 +294,29 @@ public class PesananService {
                 .stream().map(this::susunResponse).toList();
     }
 
+    /**
+     * Daftar pesanan untuk kasir. Filter tanggal opsional: untuk SELESAI memakai tanggal waktuBayar,
+     * untuk status lain memakai tanggal waktuDibuat (zona WITA).
+     */
     @Transactional(readOnly = true)
-    public List<PesananResponse> daftarKasir(StatusPesanan status) {
+    public List<PesananResponse> daftarKasir(StatusPesanan status, LocalDate tanggal) {
         List<Pesanan> daftar = (status == null)
                 ? pesananRepository.findAllByOrderByWaktuDibuatDesc()
                 : pesananRepository.findByStatusOrderByWaktuDibuatDesc(status);
-        return daftar.stream().map(this::susunResponse).toList();
+        return daftar.stream()
+                .filter(pesanan -> tanggal == null || cocokTanggal(pesanan, tanggal))
+                .map(this::susunResponse)
+                .toList();
+    }
+
+    private boolean cocokTanggal(Pesanan pesanan, LocalDate tanggal) {
+        if (pesanan.getStatus() == StatusPesanan.SELESAI) {
+            return pembayaranRepository.findByPesananId(pesanan.getId())
+                    .map(Pembayaran::getWaktuBayar)
+                    .filter(waktuBayar -> waktuBayar.toLocalDate().equals(tanggal))
+                    .isPresent();
+        }
+        return pesanan.getWaktuDibuat().toLocalDate().equals(tanggal);
     }
 
     @Transactional(readOnly = true)
@@ -297,6 +372,7 @@ public class PesananService {
                     detail.getHargaSatuan(),
                     detail.getSubtotalBaris()));
         }
+        LocalDateTime waktuServer = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
         return new PesananResponse(
                 pesanan.getId(),
                 pesanan.getKodePesanan(),
@@ -309,6 +385,7 @@ public class PesananService {
                 pesanan.getKodePromo(),
                 pesanan.getWaktuDibuat(),
                 pesanan.getWaktuDibuat().plusMinutes(AturanBisnis.BATAS_WAKTU_BAYAR_MENIT),
+                waktuServer,
                 itemResponses,
                 (pembayaran == null) ? null : PembayaranResponse.dari(pembayaran));
     }

@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -45,7 +47,9 @@ public class KasirController {
 
     @GetMapping("/pesanan")
     @Operation(summary = "Daftar pesanan (Kasir)",
-            description = "Filter status opsional: MENUNGGU_BAYAR, SELESAI, atau DIBATALKAN. Tanpa filter = semua pesanan.")
+            description = "Filter status opsional (default MENUNGGU_BAYAR): MENUNGGU_BAYAR, SELESAI, atau DIBATALKAN. "
+                    + "Filter tanggal opsional (yyyy-MM-dd, WITA): untuk SELESAI memakai tanggal waktu bayar, "
+                    + "untuk status lain memakai tanggal pesanan dibuat.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Daftar pesanan"),
             @ApiResponse(responseCode = "400", description = "Status tidak valid",
@@ -54,9 +58,11 @@ public class KasirController {
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     public List<PesananResponse> daftarPesanan(
-            @Parameter(description = "Status pesanan", example = "MENUNGGU_BAYAR")
-            @RequestParam(required = false) String status) {
-        StatusPesanan statusPesanan = null;
+            @Parameter(description = "Status pesanan, default MENUNGGU_BAYAR", example = "MENUNGGU_BAYAR")
+            @RequestParam(required = false) String status,
+            @Parameter(description = "Tanggal opsional format yyyy-MM-dd (WITA)", example = "2026-12-19")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal) {
+        StatusPesanan statusPesanan = StatusPesanan.MENUNGGU_BAYAR;
         if (status != null && !status.isBlank()) {
             try {
                 statusPesanan = StatusPesanan.valueOf(status.trim().toUpperCase());
@@ -64,7 +70,7 @@ public class KasirController {
                 throw BusinessException.badRequest(AturanBisnis.KODE_STATUS_TIDAK_VALID);
             }
         }
-        return pesananService.daftarKasir(statusPesanan);
+        return pesananService.daftarKasir(statusPesanan, tanggal);
     }
 
     @GetMapping("/pesanan/{kodePesanan}")

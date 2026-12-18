@@ -4,6 +4,7 @@ import com.umkm.kasir.config.UserPrincipal;
 import com.umkm.kasir.dto.request.BuatPesananRequest;
 import com.umkm.kasir.dto.response.ErrorResponse;
 import com.umkm.kasir.dto.response.PesananResponse;
+import com.umkm.kasir.dto.response.PratinjauResponse;
 import com.umkm.kasir.dto.response.StrukResponse;
 import com.umkm.kasir.service.PembayaranService;
 import com.umkm.kasir.service.PesananService;
@@ -57,6 +58,36 @@ public class PesananController {
     public PesananResponse buatPesanan(@AuthenticationPrincipal UserPrincipal principal,
                                        @RequestBody BuatPesananRequest request) {
         return pesananService.buatPesanan(principal.getId(), request);
+    }
+
+    @PostMapping("/pratinjau")
+    @Operation(summary = "Pratinjau perhitungan pesanan (Pelanggan)",
+            description = "Body sama dengan buat pesanan. Menjalankan validasi keranjang, hitungTotal, dan "
+                    + "validasiPromo yang sama TANPA menyimpan pesanan, memotong stok, atau menambah kuota promo.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Rincian perhitungan"),
+            @ApiResponse(responseCode = "400", description = "Validasi keranjang atau promo gagal",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public PratinjauResponse pratinjau(@AuthenticationPrincipal UserPrincipal principal,
+                                       @RequestBody BuatPesananRequest request) {
+        return pesananService.pratinjau(principal.getId(), request);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Detail pesanan berdasarkan id (Pelanggan pemilik pesanan, Kasir)",
+            description = "Memuat item, status, waktu, dan data pembayaran bila ada.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Detail pesanan"),
+            @ApiResponse(responseCode = "403", description = "Bukan pesanan milik Anda atau peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Pesanan tidak ditemukan",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public PesananResponse detail(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long id) {
+        return pesananService.cariById(principal.getId(), principal.getPeran(), id);
     }
 
     @GetMapping("/saya")

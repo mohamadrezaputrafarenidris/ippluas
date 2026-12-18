@@ -22,11 +22,17 @@ public class ProdukService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProdukResponse> daftar(Peran peran) {
+    public List<ProdukResponse> daftar(Peran peran, String q) {
         List<Produk> daftarProduk = (peran == Peran.PEMILIK)
                 ? produkRepository.findAllByOrderByIdAsc()
                 : produkRepository.findByAktifTrueOrderByIdAsc();
-        return daftarProduk.stream().map(ProdukResponse::dari).toList();
+        String kataKunci = (q == null) ? "" : q.trim().toLowerCase();
+        return daftarProduk.stream()
+                .filter(produk -> kataKunci.isEmpty()
+                        || produk.getNama().toLowerCase().contains(kataKunci)
+                        || produk.getKode().toLowerCase().contains(kataKunci))
+                .map(ProdukResponse::dari)
+                .toList();
     }
 
     @Transactional
@@ -58,6 +64,16 @@ public class ProdukService {
         if (request.aktif() != null) {
             produk.setAktif(request.aktif());
         }
+        return ProdukResponse.dari(produkRepository.save(produk));
+    }
+
+    /**
+     * Mengatur stok baru secara langsung (minimal 0).
+     */
+    @Transactional
+    public ProdukResponse ubahStok(Long id, Integer stok) {
+        Produk produk = cariProduk(id);
+        produk.setStok(stok);
         return ProdukResponse.dari(produkRepository.save(produk));
     }
 

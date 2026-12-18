@@ -5,6 +5,7 @@ import com.umkm.kasir.config.JwtService;
 import com.umkm.kasir.dto.request.LoginRequest;
 import com.umkm.kasir.dto.request.RegisterRequest;
 import com.umkm.kasir.dto.response.AuthResponse;
+import com.umkm.kasir.dto.response.ProfilResponse;
 import com.umkm.kasir.dto.response.UserResponse;
 import com.umkm.kasir.exception.BusinessException;
 import com.umkm.kasir.model.Pelanggan;
@@ -17,6 +18,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+
 @Service
 public class AuthService {
 
@@ -24,13 +29,18 @@ public class AuthService {
     private final PelangganRepository pelangganRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final PoinService poinService;
+    private final Clock clock;
 
     public AuthService(UserRepository userRepository, PelangganRepository pelangganRepository,
-                       PasswordEncoder passwordEncoder, JwtService jwtService) {
+                       PasswordEncoder passwordEncoder, JwtService jwtService,
+                       PoinService poinService, Clock clock) {
         this.userRepository = userRepository;
         this.pelangganRepository = pelangganRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.poinService = poinService;
+        this.clock = clock;
     }
 
     @Transactional
@@ -71,6 +81,29 @@ public class AuthService {
         String token = jwtService.buatToken(user);
         return new AuthResponse(token, AturanBisnis.TIPE_TOKEN, user.getId(), user.getUsername(),
                 user.getNama(), user.getPeran());
+    }
+
+    /**
+     * Profil pengguna yang sedang login. Untuk pelanggan juga memuat data poin dan tier.
+     */
+    @Transactional(readOnly = true)
+    public ProfilResponse profil(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> BusinessException.notFound(AturanBisnis.KODE_PENGGUNA_TIDAK_DITEMUKAN));
+        LocalDateTime waktuServer = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+
+        if (user.getPeran() != Peran.PELANGGAN) {
+            return new ProfilResponse(user.getId(), user.getUsername(), user.getNama(), user.getPeran(),
+                    user.isAktif(), user.getFcmToken(), null, null, null, null, null, waktuServer);
+        }
+
+        Pelanggan pelanggan = pelangganRepository.findByUserId(userId)
+                .orElseThrow(() -> BusinessException.notFound(AturanBisnis.KODE_PELANGGAN_TIDAK_DITEMUKAN));
+        long totalPoin = (pelanggan.getTotalPoin() == null) ? 0L : pelanggan.getTotalPoin();
+        Tier tier = poinService.tentukanTier(totalPoin);
+        return new ProfilResponse(user.getId(), user.getUsername(), user.getNama(), user.getPeran(),
+                user.isAktif(), user.getFcmToken(), totalPoin, tier, poinService.pengaliTier(tier),
+                poinService.tierBerikutnya(tier), poinService.poinMenujuTierBerikutnya(totalPoin), waktuServer);
     }
 
     @Transactional

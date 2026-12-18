@@ -19,6 +19,9 @@ public record StrukResponse(
         @Schema(description = "Total bayar", example = "86378") long total,
         @Schema(description = "Kode promo", example = "HEMAT10") String kodePromo,
         @Schema(description = "Waktu pesanan dibuat (WITA)", example = "2026-12-19T08:00:00") LocalDateTime waktuDibuat,
+        @Schema(description = "Batas waktu bayar (WITA)", example = "2026-12-19T08:30:00") LocalDateTime waktuBatasBayar,
+        @Schema(description = "Waktu server saat respons dibuat (WITA)", example = "2026-12-19T08:15:00")
+        LocalDateTime waktuServer,
         @Schema(description = "Metode bayar (null bila belum dibayar)", example = "TUNAI") MetodePembayaran metodeBayar,
         @Schema(description = "Nominal diterima", example = "100000") Long nominalDiterima,
         @Schema(description = "Kembalian", example = "13622") Long kembalian,

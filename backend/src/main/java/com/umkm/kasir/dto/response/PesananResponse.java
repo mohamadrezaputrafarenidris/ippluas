@@ -18,7 +18,9 @@ public record PesananResponse(
         @Schema(description = "Total bayar", example = "86378") long total,
         @Schema(description = "Kode promo yang dipakai", example = "HEMAT10") String kodePromo,
         @Schema(description = "Waktu pesanan dibuat (WITA)", example = "2026-12-19T08:00:00") LocalDateTime waktuDibuat,
-        @Schema(description = "Batas waktu bayar (WITA)", example = "2026-12-19T08:30:00") LocalDateTime batasBayar,
+        @Schema(description = "Batas waktu bayar (WITA)", example = "2026-12-19T08:30:00") LocalDateTime waktuBatasBayar,
+        @Schema(description = "Waktu server saat respons dibuat (WITA)", example = "2026-12-19T08:01:00")
+        LocalDateTime waktuServer,
         @Schema(description = "Daftar item pesanan") List<DetailPesananResponse> items,
         @Schema(description = "Data pembayaran bila sudah dibayar") PembayaranResponse pembayaran) {
 }

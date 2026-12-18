@@ -53,6 +53,12 @@ public final class AturanBisnis {
     public static final int PENGALI_TIER_GOLD = 3;
     /** Panjang minimal password. */
     public static final int MIN_PANJANG_PASSWORD = 8;
+    /** Ambang stok menipis untuk ringkasan pemilik: produk aktif dengan stok di bawah nilai ini. */
+    public static final int STOK_MENIPIS_AMBANG = 5;
+    /** Jumlah maksimal hari (inklusif) untuk laporan rentang. */
+    public static final long MAKS_HARI_LAPORAN_RENTANG = 31L;
+    /** Jumlah produk terlaris untuk ringkasan pemilik. */
+    public static final int JUMLAH_PRODUK_TERLARIS = 5;
     /** Zona waktu server. */
     public static final String ZONA_WAKTU = "Asia/Makassar";
     /** Panjang kode pesanan acak setelah prefix tanggal. */
@@ -118,6 +124,7 @@ public final class AturanBisnis {
     public static final String KODE_TOKEN_TIDAK_VALID = "TOKEN_TIDAK_VALID";
     public static final String KODE_STATUS_TIDAK_VALID = "STATUS_TIDAK_VALID";
     public static final String KODE_TANGGAL_TIDAK_VALID = "TANGGAL_TIDAK_VALID";
+    public static final String KODE_RENTANG_TANGGAL_TIDAK_VALID = "RENTANG_TANGGAL_TIDAK_VALID";
     public static final String KODE_BUKAN_AKUN_KASIR = "BUKAN_AKUN_KASIR";
     public static final String KODE_VALIDASI_GAGAL = "VALIDASI_GAGAL";
     public static final String KODE_FORMAT_TIDAK_VALID = "FORMAT_TIDAK_VALID";

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.umkm.kasir.AturanBisnis;
 import com.umkm.kasir.dto.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -27,6 +28,7 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -61,6 +63,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/laporan/**").hasRole("PEMILIK")
                         .requestMatchers("/api/kasir/**").hasRole("KASIR")
                         .requestMatchers(HttpMethod.GET, "/api/pesanan/*/struk").hasAnyRole("PELANGGAN", "KASIR")
+                        .requestMatchers(HttpMethod.GET, "/api/pesanan/{id:[0-9]+}").hasAnyRole("PELANGGAN", "KASIR")
                         .requestMatchers("/api/pesanan/**").hasRole("PELANGGAN")
                         .requestMatchers("/api/pengguna/**").authenticated()
                         .anyRequest().authenticated())
@@ -78,11 +81,16 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:5173}") String allowedOrigins) {
+        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList();
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(List.of("*"));
+        configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;

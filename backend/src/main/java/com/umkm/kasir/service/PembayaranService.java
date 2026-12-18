@@ -237,6 +237,8 @@ public class PembayaranService {
                 pesanan.getTotal(),
                 pesanan.getKodePromo(),
                 pesanan.getWaktuDibuat(),
+                pesanan.getWaktuDibuat().plusMinutes(AturanBisnis.BATAS_WAKTU_BAYAR_MENIT),
+                LocalDateTime.now(clock).truncatedTo(java.time.temporal.ChronoUnit.SECONDS),
                 (pembayaran == null) ? null : pembayaran.getMetode(),
                 (pembayaran == null) ? null : pembayaran.getNominalDiterima(),
                 (pembayaran == null) ? null : pembayaran.getKembalian(),

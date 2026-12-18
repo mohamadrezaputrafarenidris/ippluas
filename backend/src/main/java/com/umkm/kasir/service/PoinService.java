@@ -42,4 +42,43 @@ public class PoinService {
         }
         return Tier.BASIC;
     }
+
+    /**
+     * Pengali poin untuk tier: BASIC x1, SILVER x2, GOLD x3.
+     */
+    public int pengaliTier(Tier tier) {
+        if (tier == Tier.GOLD) {
+            return AturanBisnis.PENGALI_TIER_GOLD;
+        }
+        if (tier == Tier.SILVER) {
+            return AturanBisnis.PENGALI_TIER_SILVER;
+        }
+        return AturanBisnis.PENGALI_TIER_BASIC;
+    }
+
+    /**
+     * Tier berikutnya: BASIC -> SILVER, SILVER -> GOLD, GOLD -> null.
+     */
+    public Tier tierBerikutnya(Tier tier) {
+        if (tier == Tier.BASIC) {
+            return Tier.SILVER;
+        }
+        if (tier == Tier.SILVER) {
+            return Tier.GOLD;
+        }
+        return null;
+    }
+
+    /**
+     * Poin yang masih dibutuhkan untuk mencapai tier berikutnya (0 bila sudah GOLD).
+     */
+    public long poinMenujuTierBerikutnya(long totalPoin) {
+        if (totalPoin < AturanBisnis.BATAS_POIN_SILVER) {
+            return AturanBisnis.BATAS_POIN_SILVER - totalPoin;
+        }
+        if (totalPoin < AturanBisnis.BATAS_POIN_GOLD) {
+            return AturanBisnis.BATAS_POIN_GOLD - totalPoin;
+        }
+        return 0L;
+    }
 }

@@ -38,6 +38,9 @@ app:
     enabled: false
   scheduler:
     kedaluwarsa-ms: 60000
+  cors:
+    # Origin frontend yang diizinkan, pisahkan dengan koma. Default: Vite dev server.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
 
 logging:
   level:
