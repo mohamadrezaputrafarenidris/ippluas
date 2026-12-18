@@ -1,0 +1,124 @@
+package com.umkm.kasir.controller;
+
+import com.umkm.kasir.AturanBisnis;
+import com.umkm.kasir.config.UserPrincipal;
+import com.umkm.kasir.dto.request.BayarRequest;
+import com.umkm.kasir.dto.response.ErrorResponse;
+import com.umkm.kasir.dto.response.PembayaranResponse;
+import com.umkm.kasir.dto.response.PesananResponse;
+import com.umkm.kasir.exception.BusinessException;
+import com.umkm.kasir.model.StatusPesanan;
+import com.umkm.kasir.service.PembayaranService;
+import com.umkm.kasir.service.PesananService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/kasir")
+@Tag(name = "Kasir", description = "Daftar pesanan, pembayaran, dan void pesanan (Kasir)")
+@SecurityRequirement(name = "bearerAuth")
+public class KasirController {
+
+    private final PesananService pesananService;
+    private final PembayaranService pembayaranService;
+
+    public KasirController(PesananService pesananService, PembayaranService pembayaranService) {
+        this.pesananService = pesananService;
+        this.pembayaranService = pembayaranService;
+    }
+
+    @GetMapping("/pesanan")
+    @Operation(summary = "Daftar pesanan (Kasir)",
+            description = "Filter status opsional: MENUNGGU_BAYAR, SELESAI, atau DIBATALKAN. Tanpa filter = semua pesanan.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Daftar pesanan"),
+            @ApiResponse(responseCode = "400", description = "Status tidak valid",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public List<PesananResponse> daftarPesanan(
+            @Parameter(description = "Status pesanan", example = "MENUNGGU_BAYAR")
+            @RequestParam(required = false) String status) {
+        StatusPesanan statusPesanan = null;
+        if (status != null && !status.isBlank()) {
+            try {
+                statusPesanan = StatusPesanan.valueOf(status.trim().toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                throw BusinessException.badRequest(AturanBisnis.KODE_STATUS_TIDAK_VALID);
+            }
+        }
+        return pesananService.daftarKasir(statusPesanan);
+    }
+
+    @GetMapping("/pesanan/{kodePesanan}")
+    @Operation(summary = "Detail pesanan berdasarkan kode pesanan (Kasir)",
+            description = "Contoh kode: ORD-20261219-A1B2C3")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Detail pesanan"),
+            @ApiResponse(responseCode = "403", description = "Peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Pesanan tidak ditemukan",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public PesananResponse detailPesanan(
+            @Parameter(description = "Kode pesanan", example = "ORD-20261219-A1B2C3")
+            @PathVariable String kodePesanan) {
+        return pesananService.cariByKode(kodePesanan);
+    }
+
+    @PostMapping("/pesanan/{id}/bayar")
+    @Operation(summary = "Bayar pesanan (Kasir)",
+            description = "TUNAI: nominal harus > 0 dan >= total; kembalian = nominal - total. "
+                    + "QRIS (simulasi): nominal harus sama persis dengan total; kembalian 0. "
+                    + "Jika berhasil: status SELESAI, pembayaran disimpan, poin pelanggan ditambah.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Pembayaran berhasil"),
+            @ApiResponse(responseCode = "400", description = "Metode atau nominal tidak valid",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Pesanan tidak ditemukan",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Pesanan tidak dapat dibayar (sudah selesai, dibatalkan, atau kedaluwarsa)",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public PembayaranResponse bayar(@AuthenticationPrincipal UserPrincipal principal,
+                                    @PathVariable Long id,
+                                    @RequestBody BayarRequest request) {
+        return pembayaranService.prosesPembayaran(id, principal.getId(), request.metode(),
+                request.nominalDiterima());
+    }
+
+    @PostMapping("/pesanan/{id}/batal")
+    @Operation(summary = "Void pesanan (Kasir)",
+            description = "Membatalkan pesanan berstatus MENUNGGU_BAYAR. Stok dan kuota promo dikembalikan.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Pesanan dibatalkan"),
+            @ApiResponse(responseCode = "403", description = "Peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Pesanan tidak ditemukan",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Status pesanan bukan MENUNGGU_BAYAR",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public PesananResponse batal(@PathVariable Long id) {
+        return pesananService.batalKasir(id);
+    }
+}

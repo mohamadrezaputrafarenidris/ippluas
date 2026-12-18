@@ -1,0 +1,37 @@
+# Build backend
+backend/target/
+target/
+*.class
+*.log
+
+# Build frontend
+node_modules/
+frontend/dist/
+dist/
+
+# Database lokal H2 (profil dev)
+data/
+backend/data/
+
+# Kredensial Firebase (service account) - JANGAN pernah di-commit
+secrets/
+credentials/
+firebase-service-account*.json
+serviceAccountKey*.json
+
+# Variabel lingkungan lokal
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+Thumbs.db
+.DS_Store

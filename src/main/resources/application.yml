@@ -1,0 +1,44 @@
+spring:
+  profiles:
+    active: dev
+  application:
+    name: kasir-umkm
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Makassar
+  jackson:
+    default-property-inclusion: always
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  jwt:
+    # Di profil dev ada nilai default; di profil prod wajib lewat variabel lingkungan JWT_SECRET.
+    secret: ${JWT_SECRET:}
+    expiration-minutes: 720
+  firebase:
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:}
+  seed:
+    enabled: false
+  scheduler:
+    kedaluwarsa-ms: 60000
+
+logging:
+  level:
+    com.umkm.kasir: INFO
