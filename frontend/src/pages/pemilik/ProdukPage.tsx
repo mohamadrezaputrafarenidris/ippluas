@@ -1,0 +1,438 @@
+import { useMemo, useState } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { Check, Pencil, Plus, Search, X } from "lucide-react"
+import { toast } from "sonner"
+import {
+  buatProduk,
+  daftarProduk,
+  nonaktifkanProduk,
+  ubahProduk,
+  ubahStokProduk,
+} from "@/api/produk"
+import { pesanError } from "@/lib/error"
+import { formatAngkaId, formatRupiah } from "@/lib/format"
+import { useDebounce } from "@/hooks/useDebounce"
+import { useJudulHalaman } from "@/hooks/useDokumenTitle"
+import { PageHeader } from "@/components/common/PageHeader"
+import { EmptyState, ErrorState } from "@/components/common/State"
+import { ConfirmDialog } from "@/components/common/ConfirmDialog"
+import { TableSkeleton } from "@/components/common/DataView"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import type { Produk } from "@/types"
+
+const skema = z.object({
+  kode: z.string().trim().min(1, "Kode wajib diisi.").max(50, "Kode maksimal 50 karakter."),
+  nama: z.string().trim().min(1, "Nama wajib diisi.").max(150, "Nama maksimal 150 karakter."),
+  harga: z
+    .number({ error: "Harga wajib diisi." })
+    .int("Harga harus bilangan bulat.")
+    .min(1, "Harga harus lebih dari 0."),
+  stok: z
+    .number({ error: "Stok wajib diisi." })
+    .int("Stok harus bilangan bulat.")
+    .min(0, "Stok tidak boleh negatif."),
+})
+
+type FormProduk = z.infer<typeof skema>
+
+type Urutan = "kode-asc" | "nama-asc" | "harga-asc" | "harga-desc" | "stok-asc"
+
+export default function ProdukPage() {
+  useJudulHalaman("Produk")
+  const queryClient = useQueryClient()
+
+  const [cari, setCari] = useState("")
+  const cariDebounced = useDebounce(cari, 250)
+  const [urutan, setUrutan] = useState<Urutan>("kode-asc")
+  const [dialogBuka, setDialogBuka] = useState(false)
+  const [diedit, setDiedit] = useState<Produk | null>(null)
+  const [nonaktifTarget, setNonaktifTarget] = useState<Produk | null>(null)
+  const [editStokId, setEditStokId] = useState<number | null>(null)
+  const [editStokNilai, setEditStokNilai] = useState("")
+
+  const query = useQuery({
+    queryKey: ["produk", "pemilik"],
+    queryFn: () => daftarProduk(),
+  })
+
+  const daftar = useMemo(() => {
+    const kata = cariDebounced.trim().toLowerCase()
+    const hasil = (query.data ?? []).filter(
+      (p) =>
+        kata === "" ||
+        p.nama.toLowerCase().includes(kata) ||
+        p.kode.toLowerCase().includes(kata)
+    )
+    return [...hasil].sort((a, b) => {
+      if (urutan === "kode-asc") return a.kode.localeCompare(b.kode)
+      if (urutan === "nama-asc") return a.nama.localeCompare(b.nama, "id")
+      if (urutan === "harga-asc") return a.harga - b.harga
+      if (urutan === "harga-desc") return b.harga - a.harga
+      return a.stok - b.stok
+    })
+  }, [query.data, cariDebounced, urutan])
+
+  const form = useForm<FormProduk>({
+    resolver: zodResolver(skema),
+    defaultValues: { kode: "", nama: "", harga: 0, stok: 0 },
+  })
+
+  const simpan = useMutation({
+    mutationFn: (nilai: FormProduk) => {
+      if (diedit) {
+        return ubahProduk(diedit.id, { ...nilai, aktif: diedit.aktif })
+      }
+      return buatProduk(nilai)
+    },
+    onSuccess: (data) => {
+      toast.success(diedit ? `Produk ${data.nama} diubah.` : `Produk ${data.nama} ditambahkan.`)
+      setDialogBuka(false)
+      setDiedit(null)
+      queryClient.invalidateQueries({ queryKey: ["produk"] })
+    },
+    onError: (e) => toast.error(pesanError(e)),
+  })
+
+  const ubahStatus = useMutation({
+    mutationFn: (produk: Produk) =>
+      produk.aktif
+        ? nonaktifkanProduk(produk.id)
+        : ubahProduk(produk.id, {
+            kode: produk.kode,
+            nama: produk.nama,
+            harga: produk.harga,
+            stok: produk.stok,
+            aktif: true,
+          }),
+    onSuccess: (data) => {
+      toast.success(data.aktif ? `Produk ${data.nama} diaktifkan.` : `Produk ${data.nama} dinonaktifkan.`)
+      setNonaktifTarget(null)
+      queryClient.invalidateQueries({ queryKey: ["produk"] })
+    },
+    onError: (e) => {
+      toast.error(pesanError(e))
+      setNonaktifTarget(null)
+    },
+  })
+
+  const simpanStok = useMutation({
+    mutationFn: ({ id, stok }: { id: number; stok: number }) => ubahStokProduk(id, stok),
+    onSuccess: (data) => {
+      toast.success(`Stok ${data.nama} diubah menjadi ${data.stok}.`)
+      setEditStokId(null)
+      setEditStokNilai("")
+      queryClient.invalidateQueries({ queryKey: ["produk"] })
+    },
+    onError: (e) => toast.error(pesanError(e)),
+  })
+
+  const bukaTambah = () => {
+    setDiedit(null)
+    form.reset({ kode: "", nama: "", harga: 0, stok: 0 })
+    setDialogBuka(true)
+  }
+
+  const bukaUbah = (produk: Produk) => {
+    setDiedit(produk)
+    form.reset({ kode: produk.kode, nama: produk.nama, harga: produk.harga, stok: produk.stok })
+    setDialogBuka(true)
+  }
+
+  const kirimStok = (produk: Produk) => {
+    const nilai = Number(editStokNilai)
+    if (!Number.isInteger(nilai) || nilai < 0) {
+      toast.error("Stok harus bilangan bulat minimal 0.")
+      return
+    }
+    simpanStok.mutate({ id: produk.id, stok: nilai })
+  }
+
+  const galat = form.formState.errors
+
+  return (
+    <div>
+      <PageHeader
+        judul="Produk"
+        deskripsi="Kelola produk, harga, dan stok."
+        aksi={
+          <Button onClick={bukaTambah}>
+            <Plus className="size-4" />
+            Tambah Produk
+          </Button>
+        }
+      />
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex flex-1 flex-col gap-1.5 sm:max-w-xs">
+          <Label htmlFor="cari-produk">Cari nama atau kode</Label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="cari-produk"
+              value={cari}
+              onChange={(e) => setCari(e.target.value)}
+              placeholder="Cari produk"
+              className="pl-9"
+            />
+          </div>
+        </div>
+        <div className="flex flex-col gap-1.5 sm:w-48">
+          <Label>Urutkan</Label>
+          <Select value={urutan} onValueChange={(v) => setUrutan(v as Urutan)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="kode-asc">Kode A-Z</SelectItem>
+              <SelectItem value="nama-asc">Nama A-Z</SelectItem>
+              <SelectItem value="harga-asc">Harga terendah</SelectItem>
+              <SelectItem value="harga-desc">Harga tertinggi</SelectItem>
+              <SelectItem value="stok-asc">Stok terendah</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {query.isLoading ? (
+        <TableSkeleton kolom={6} />
+      ) : query.isError ? (
+        <ErrorState pesan={pesanError(query.error)} onCobaLagi={() => query.refetch()} />
+      ) : daftar.length === 0 ? (
+        <EmptyState
+          pesan={cari.trim() !== "" ? "Produk tidak ditemukan." : "Belum ada produk."}
+          aksi={
+            cari.trim() !== "" ? (
+              <Button variant="outline" size="sm" onClick={() => setCari("")}>
+                Hapus Pencarian
+              </Button>
+            ) : (
+              <Button size="sm" onClick={bukaTambah}>
+                Tambah Produk
+              </Button>
+            )
+          }
+        />
+      ) : (
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Kode</TableHead>
+                  <TableHead>Nama</TableHead>
+                  <TableHead className="text-right">Harga</TableHead>
+                  <TableHead className="text-right">Stok</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {daftar.map((produk) => (
+                  <TableRow key={produk.id}>
+                    <TableCell className="font-mono text-xs">{produk.kode}</TableCell>
+                    <TableCell className="font-medium">{produk.nama}</TableCell>
+                    <TableCell className="tabular text-right">{formatRupiah(produk.harga)}</TableCell>
+                    <TableCell className="text-right">
+                      {editStokId === produk.id ? (
+                        <div className="flex items-center justify-end gap-1">
+                          <Input
+                            aria-label={`Stok baru ${produk.nama}`}
+                            type="number"
+                            min={0}
+                            value={editStokNilai}
+                            onChange={(e) => setEditStokNilai(e.target.value)}
+                            className="tabular h-9 w-20 text-right"
+                            autoFocus
+                          />
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Simpan stok"
+                            disabled={simpanStok.isPending}
+                            onClick={() => kirimStok(produk)}
+                          >
+                            <Check className="size-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Batal ubah stok"
+                            disabled={simpanStok.isPending}
+                            onClick={() => {
+                              setEditStokId(null)
+                              setEditStokNilai("")
+                            }}
+                          >
+                            <X className="size-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-end gap-1">
+                          <span className="tabular">{formatAngkaId(produk.stok)}</span>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Ubah stok ${produk.nama}`}
+                            onClick={() => {
+                              setEditStokId(produk.id)
+                              setEditStokNilai(String(produk.stok))
+                            }}
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="outline"
+                        className={
+                          produk.aktif
+                            ? "border-status-selesai-border bg-status-selesai-bg text-status-selesai"
+                            : "border-border bg-muted text-muted-foreground"
+                        }
+                      >
+                        {produk.aktif ? "Aktif" : "Nonaktif"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end gap-1">
+                        <Button variant="outline" size="sm" onClick={() => bukaUbah(produk)}>
+                          Ubah
+                        </Button>
+                        {produk.aktif ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setNonaktifTarget(produk)}
+                          >
+                            Nonaktifkan
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={ubahStatus.isPending}
+                            onClick={() => ubahStatus.mutate(produk)}
+                          >
+                            Aktifkan
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+
+      <Dialog
+        open={dialogBuka}
+        onOpenChange={(buka) => {
+          setDialogBuka(buka)
+          if (!buka) setDiedit(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{diedit ? "Ubah Produk" : "Tambah Produk"}</DialogTitle>
+            <DialogDescription>
+              {diedit ? "Perbarui data produk lalu simpan." : "Isi data produk baru."}
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={form.handleSubmit((nilai) => simpan.mutate(nilai))}
+            className="flex flex-col gap-4"
+            noValidate
+          >
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="kode">Kode Produk</Label>
+              <Input id="kode" placeholder="Contoh: KOPI-001" aria-invalid={!!galat.kode} {...form.register("kode")} />
+              {galat.kode ? <p className="text-xs text-destructive">{galat.kode.message}</p> : null}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="nama">Nama Produk</Label>
+              <Input id="nama" placeholder="Contoh: Kopi" aria-invalid={!!galat.nama} {...form.register("nama")} />
+              {galat.nama ? <p className="text-xs text-destructive">{galat.nama.message}</p> : null}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="harga">Harga (Rp)</Label>
+                <Input
+                  id="harga"
+                  type="number"
+                  min={1}
+                  inputMode="numeric"
+                  aria-invalid={!!galat.harga}
+                  {...form.register("harga", { valueAsNumber: true })}
+                />
+                {galat.harga ? <p className="text-xs text-destructive">{galat.harga.message}</p> : null}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="stok">Stok</Label>
+                <Input
+                  id="stok"
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  aria-invalid={!!galat.stok}
+                  {...form.register("stok", { valueAsNumber: true })}
+                />
+                {galat.stok ? <p className="text-xs text-destructive">{galat.stok.message}</p> : null}
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDialogBuka(false)}
+                disabled={simpan.isPending}
+              >
+                Batal
+              </Button>
+              <Button type="submit" disabled={simpan.isPending}>
+                {simpan.isPending ? "Menyimpan..." : "Simpan"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={!!nonaktifTarget}
+        onOpenChange={(buka) => !buka && setNonaktifTarget(null)}
+        judul="Nonaktifkan produk?"
+        deskripsi={
+          nonaktifTarget
+            ? `Produk ${nonaktifTarget.nama} tidak akan tampil di katalog pelanggan dan kasir.`
+            : ""
+        }
+        labelKonfirmasi="Ya, Nonaktifkan"
+        destruktif
+        sedangProses={ubahStatus.isPending}
+        onKonfirmasi={() => {
+          if (nonaktifTarget) ubahStatus.mutate(nonaktifTarget)
+        }}
+      />
+    </div>
+  )
+}
