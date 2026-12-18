@@ -9,6 +9,8 @@ interface KeranjangContextValue {
   items: ItemKeranjang[]
   jumlahBaris: number
   totalUnit: number
+  kodePromo: string
+  aturKodePromo: (kode: string) => void
   tambah: (produk: Produk, jumlah: number) => string | null
   ubahJumlah: (produkId: number, jumlah: number) => string | null
   hapus: (produkId: number) => void
@@ -19,6 +21,7 @@ const KeranjangContext = createContext<KeranjangContextValue | null>(null)
 
 export function KeranjangProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ItemKeranjang[]>([])
+  const [kodePromo, setKodePromo] = useState("")
 
   const tambah = useCallback((produk: Produk, jumlah: number): string | null => {
     if (!Number.isInteger(jumlah) || jumlah < MIN_JUMLAH || jumlah > MAKS_JUMLAH) {
@@ -86,18 +89,21 @@ export function KeranjangProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const kosongkan = useCallback(() => setItems([]), [])
+  const aturKodePromo = useCallback((kode: string) => setKodePromo(kode), [])
 
   const value = useMemo(
     () => ({
       items,
       jumlahBaris: items.length,
       totalUnit: items.reduce((total, item) => total + item.jumlah, 0),
+      kodePromo,
+      aturKodePromo,
       tambah,
       ubahJumlah,
       hapus,
       kosongkan,
     }),
-    [items, tambah, ubahJumlah, hapus, kosongkan]
+    [items, kodePromo, aturKodePromo, tambah, ubahJumlah, hapus, kosongkan]
   )
 
   return <KeranjangContext.Provider value={value}>{children}</KeranjangContext.Provider>

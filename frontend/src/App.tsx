@@ -3,9 +3,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Toaster } from "@/components/ui/sonner"
 import { AuthProvider, useAuth, pathDashboard } from "@/context/AuthContext"
 import { KeranjangProvider } from "@/context/KeranjangContext"
+import { ProtectedRoute } from "@/components/ProtectedRoute"
+import { LayoutPelanggan } from "@/components/layout/LayoutPelanggan"
 import LoginPage from "@/pages/LoginPage"
 import RegisterPage from "@/pages/RegisterPage"
 import AksesDitolakPage from "@/pages/AksesDitolakPage"
+import StrukPage from "@/pages/StrukPage"
+import DashboardPelanggan from "@/pages/pelanggan/DashboardPelanggan"
+import KatalogPage from "@/pages/pelanggan/KatalogPage"
+import KeranjangPage from "@/pages/pelanggan/KeranjangPage"
+import CheckoutPage from "@/pages/pelanggan/CheckoutPage"
+import RiwayatPage from "@/pages/pelanggan/RiwayatPage"
+import PoinPage from "@/pages/pelanggan/PoinPage"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +43,22 @@ export default function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/akses-ditolak" element={<AksesDitolakPage />} />
+
+              <Route element={<ProtectedRoute peran="PELANGGAN" />}>
+                <Route element={<LayoutPelanggan />}>
+                  <Route path="/pelanggan" element={<DashboardPelanggan />} />
+                  <Route path="/pelanggan/katalog" element={<KatalogPage />} />
+                  <Route path="/pelanggan/keranjang" element={<KeranjangPage />} />
+                  <Route path="/pelanggan/checkout" element={<CheckoutPage />} />
+                  <Route path="/pelanggan/riwayat" element={<RiwayatPage />} />
+                  <Route path="/pelanggan/poin" element={<PoinPage />} />
+                </Route>
+              </Route>
+
+              <Route element={<ProtectedRoute peran={["PELANGGAN", "KASIR"]} />}>
+                <Route path="/struk/:id" element={<StrukPage />} />
+              </Route>
+
               <Route path="*" element={<HalamanAwal />} />
             </Routes>
           </BrowserRouter>
