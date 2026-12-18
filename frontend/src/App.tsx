@@ -5,6 +5,7 @@ import { AuthProvider, useAuth, pathDashboard } from "@/context/AuthContext"
 import { KeranjangProvider } from "@/context/KeranjangContext"
 import { ProtectedRoute } from "@/components/ProtectedRoute"
 import { LayoutPelanggan } from "@/components/layout/LayoutPelanggan"
+import { LayoutKasir } from "@/components/layout/LayoutKasir"
 import LoginPage from "@/pages/LoginPage"
 import RegisterPage from "@/pages/RegisterPage"
 import AksesDitolakPage from "@/pages/AksesDitolakPage"
@@ -15,6 +16,9 @@ import KeranjangPage from "@/pages/pelanggan/KeranjangPage"
 import CheckoutPage from "@/pages/pelanggan/CheckoutPage"
 import RiwayatPage from "@/pages/pelanggan/RiwayatPage"
 import PoinPage from "@/pages/pelanggan/PoinPage"
+import DashboardKasir from "@/pages/kasir/DashboardKasir"
+import PesananMasukPage from "@/pages/kasir/PesananMasukPage"
+import DetailPesananKasirPage from "@/pages/kasir/DetailPesananKasirPage"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -52,6 +56,14 @@ export default function App() {
                   <Route path="/pelanggan/checkout" element={<CheckoutPage />} />
                   <Route path="/pelanggan/riwayat" element={<RiwayatPage />} />
                   <Route path="/pelanggan/poin" element={<PoinPage />} />
+                </Route>
+              </Route>
+
+              <Route element={<ProtectedRoute peran="KASIR" />}>
+                <Route element={<LayoutKasir />}>
+                  <Route path="/kasir" element={<DashboardKasir />} />
+                  <Route path="/kasir/pesanan" element={<PesananMasukPage />} />
+                  <Route path="/kasir/pesanan/:kodePesanan" element={<DetailPesananKasirPage />} />
                 </Route>
               </Route>
 
