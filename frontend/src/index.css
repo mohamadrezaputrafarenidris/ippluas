@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-status-selesai: var(--status-selesai);
+    --color-status-selesai-bg: var(--status-selesai-bg);
+    --color-status-selesai-border: var(--status-selesai-border);
+    --color-status-menunggu: var(--status-menunggu);
+    --color-status-menunggu-bg: var(--status-menunggu-bg);
+    --color-status-menunggu-border: var(--status-menunggu-border);
+    --color-status-batal: var(--status-batal);
+    --color-status-batal-bg: var(--status-batal-bg);
+    --color-status-batal-border: var(--status-batal-border);
+    --radius-sm: calc(var(--radius) - 2px);
+    --radius-md: var(--radius);
+    --radius-lg: calc(var(--radius) + 2px);
+    --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+    /* Neutral Deep Navy Theme */
+    --background: #f8fafc;
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --popover: #ffffff;
+    --popover-foreground: #0f172a;
+    --primary: #1e293b;
+    --primary-hover: #334155;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f5f9;
+    --secondary-foreground: #0f172a;
+    --muted: #f1f5f9;
+    --muted-foreground: #64748b;
+    --accent: #f1f5f9;
+    --accent-foreground: #0f172a;
+    --destructive: #b91c1c;
+    --destructive-foreground: #ffffff;
+    --border: #e2e8f0;
+    --input: #cbd5e1;
+    --ring: #1e293b;
+    --chart-1: #1e293b;
+    --chart-2: #475569;
+    --chart-3: #64748b;
+    --chart-4: #94a3b8;
+    --chart-5: #cbd5e1;
+    --radius: 0.375rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #0f172a;
+    --sidebar-primary: #1e293b;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f1f5f9;
+    --sidebar-accent-foreground: #0f172a;
+    --sidebar-border: #e2e8f0;
+    --sidebar-ring: #1e293b;
+
+    /* Status pesanan: warna semantik tertahan */
+    --status-selesai: #166534;
+    --status-selesai-bg: #dcfce7;
+    --status-selesai-border: #bbf7d0;
+    --status-menunggu: #92400e;
+    --status-menunggu-bg: #fef3c7;
+    --status-menunggu-border: #fde68a;
+    --status-batal: #991b1b;
+    --status-batal-bg: #fee2e2;
+    --status-batal-border: #fecaca;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    html {
+        @apply font-sans;
+    }
+    body {
+        @apply bg-background text-foreground text-sm antialiased;
+    }
+    h1 {
+        @apply text-xl font-semibold tracking-tight;
+    }
+    h2 {
+        @apply text-base font-semibold;
+    }
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+@layer utilities {
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Struk: hanya area struk yang dicetak */
+@media print {
+    body {
+        background: #ffffff;
+    }
+    body * {
+        visibility: hidden;
+    }
+    #area-struk,
+    #area-struk * {
+        visibility: visible;
+    }
+    #area-struk {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 80mm;
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+        border: none;
+        box-shadow: none;
+    }
+    .no-print {
+        display: none !important;
+    }
+}

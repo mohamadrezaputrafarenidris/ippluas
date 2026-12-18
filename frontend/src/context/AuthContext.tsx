@@ -1,0 +1,50 @@
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
+import { bacaSesi, hapusSesi, simpanSesi, type Sesi } from "@/api/client"
+import { login as apiLogin } from "@/api/auth"
+import type { Peran } from "@/types"
+
+interface AuthContextValue {
+  sesi: Sesi | null
+  masuk: (username: string, password: string) => Promise<Sesi>
+  keluar: () => void
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [sesi, setSesi] = useState<Sesi | null>(() => bacaSesi())
+
+  const masuk = useCallback(async (username: string, password: string) => {
+    const res = await apiLogin(username, password)
+    const baru: Sesi = {
+      token: res.token,
+      userId: res.userId,
+      username: res.username,
+      nama: res.nama,
+      peran: res.peran,
+    }
+    simpanSesi(baru)
+    setSesi(baru)
+    return baru
+  }, [])
+
+  const keluar = useCallback(() => {
+    hapusSesi()
+    setSesi(null)
+  }, [])
+
+  const value = useMemo(() => ({ sesi, masuk, keluar }), [sesi, masuk, keluar])
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error("useAuth harus dipakai di dalam AuthProvider")
+  return ctx
+}
+
+export function pathDashboard(peran: Peran): string {
+  if (peran === "PELANGGAN") return "/pelanggan"
+  if (peran === "KASIR") return "/kasir"
+  return "/pemilik"
+}
