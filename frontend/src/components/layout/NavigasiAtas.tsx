@@ -70,8 +70,8 @@ function MenuAkun() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5 px-2">
-          <span className="max-w-32 truncate">{sesi.nama}</span>
+        <Button variant="ghost" size="sm" className="min-w-0 gap-1.5 px-2">
+          <span className="max-w-20 truncate sm:max-w-36">{sesi.nama}</span>
           <ChevronDown className="size-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -133,8 +133,8 @@ export function NavigasiAtas({
               </nav>
             </SheetContent>
           </Sheet>
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <Store className="size-4" />
+          <div className="flex shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap">
+            <Store className="size-4 shrink-0" />
             <span>{judulAplikasi}</span>
           </div>
           <nav className="ml-6 hidden items-center gap-1 md:flex">

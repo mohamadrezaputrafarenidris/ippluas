@@ -102,7 +102,11 @@ export default function PesananMasukPage() {
               </TableHeader>
               <TableBody>
                 {daftar.map((p) => (
-                  <TableRow key={p.id}>
+                  <TableRow
+                    key={p.id}
+                    className="cursor-pointer"
+                    onClick={() => navigate(`/kasir/pesanan/${encodeURIComponent(p.kodePesanan)}`)}
+                  >
                     <TableCell className="font-medium">{p.kodePesanan}</TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">
                       {formatJamWita(p.waktuDibuat)} WITA

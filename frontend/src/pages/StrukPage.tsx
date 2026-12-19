@@ -108,7 +108,7 @@ export default function StrukPage() {
               <Baris label="Subtotal" nilai={formatRupiah(query.data.subtotal)} />
               <Baris
                 label={`Diskon${query.data.kodePromo ? ` (${query.data.kodePromo})` : ""}`}
-                nilai={`-${formatRupiah(query.data.diskon)}`}
+                nilai={query.data.diskon > 0 ? `-${formatRupiah(query.data.diskon)}` : formatRupiah(0)}
               />
               <Baris label="Pajak (10%)" nilai={formatRupiah(query.data.pajak)} />
               <Separator className="my-1" />
