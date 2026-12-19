@@ -31,17 +31,27 @@ export function fcmAktif(): boolean {
 
 export async function daftarFcmToken(): Promise<string | null> {
   if (!fcmAktif()) return null
+
   try {
     const app = getApps().length ? getApps()[0] : initializeApp(config)
     const messaging = getMessaging(app)
+
     const izin = await Notification.requestPermission()
     if (izin !== "granted") return null
-    const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js")
+
+    // Daftarkan service worker bila belum ada
+    await navigator.serviceWorker.register("/firebase-messaging-sw.js")
+
+    // Tunggu sampai service worker benar-benar aktif/ready
+    const registration = await navigator.serviceWorker.ready
+
     const token = await getToken(messaging, {
       vapidKey,
       serviceWorkerRegistration: registration,
     })
+
     if (!token) return null
+
     await perbaruiFcmToken(token)
     return token
   } catch (error) {
@@ -52,16 +62,24 @@ export async function daftarFcmToken(): Promise<string | null> {
 
 export function pasangListenerPesan(): () => void {
   if (!fcmAktif()) return () => {}
+
   try {
     const app = getApps().length ? getApps()[0] : initializeApp(config)
     const messaging = getMessaging(app)
+
     return onMessage(messaging, (payload) => {
-      const judul = payload.notification?.title ?? "RM SIDU"
-      const isi = payload.notification?.body ?? ""
+      const judul =
+        payload.notification?.title ||
+        payload.data?.judul ||
+        "RM SIDU"
+      const isi =
+        payload.notification?.body ||
+        payload.data?.pesan ||
+        ""
+
       toast(judul, { description: isi })
     })
   } catch (error) {
     console.warn("Gagal memasang listener FCM:", error)
     return () => {}
-  }
-}
+  }}

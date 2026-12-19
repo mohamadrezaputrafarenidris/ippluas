@@ -192,7 +192,7 @@ pemilik, lalu pesan 10 buah dengan kode promo `HEMAT50`. Hasilnya subtotal 950.0
 - Pengiriman berjalan asinkron setelah commit (`@TransactionalEventListener(AFTER_COMMIT)` + `@Async`).
   Kegagalan pengiriman hanya dicatat di log dan tidak membatalkan pesanan.
 - Tanpa kredensial Firebase, notifikasi dicatat oleh `NoOpFirebaseClient`.
-- Frontend tidak mengimplementasikan FCM.
+- Frontend mengimplementasikan FCM: registrasi token saat login, listener pesan foreground (toast), dan service worker untuk notifikasi background.
 
 ## Struktur paket
 
