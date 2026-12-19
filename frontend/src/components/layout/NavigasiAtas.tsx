@@ -47,7 +47,7 @@ function TautanNav({
           "flex items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors",
           mobile ? "h-11" : "h-9",
           isActive
-            ? "bg-primary text-primary-foreground"
+            ? "bg-primary/5 text-primary"
             : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )
       }

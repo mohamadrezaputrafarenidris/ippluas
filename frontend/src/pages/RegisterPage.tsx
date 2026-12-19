@@ -64,7 +64,7 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-[400px]">
         <div className="mb-6 flex items-center justify-center gap-2 text-base font-semibold">
           <Store className="size-5" />
           <span>RM SIDU</span>
