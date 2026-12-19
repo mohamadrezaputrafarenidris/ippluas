@@ -3,14 +3,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Check, Pencil, Plus, Search, X } from "lucide-react"
+import { Check, ImageUp, Pencil, Plus, Search, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 import {
   buatProduk,
   daftarProduk,
+  hapusFotoProduk,
   nonaktifkanProduk,
   ubahProduk,
   ubahStokProduk,
+  unggahFotoProduk,
 } from "@/api/produk"
 import { pesanError } from "@/lib/error"
 import { formatAngkaId, formatRupiah } from "@/lib/format"
@@ -18,6 +20,7 @@ import { useDebounce } from "@/hooks/useDebounce"
 import { useJudulHalaman } from "@/hooks/useDokumenTitle"
 import { PageHeader } from "@/components/common/PageHeader"
 import { EmptyState, ErrorState } from "@/components/common/State"
+import { FotoProduk } from "@/components/common/FotoProduk"
 import { ConfirmDialog } from "@/components/common/ConfirmDialog"
 import { TableSkeleton } from "@/components/common/DataView"
 import { Badge } from "@/components/ui/badge"
@@ -66,6 +69,9 @@ export default function ProdukPage() {
   const [nonaktifTarget, setNonaktifTarget] = useState<Produk | null>(null)
   const [editStokId, setEditStokId] = useState<number | null>(null)
   const [editStokNilai, setEditStokNilai] = useState("")
+  const [fotoFile, setFotoFile] = useState<File | null>(null)
+  const [fotoPreviewUrl, setFotoPreviewUrl] = useState<string | null>(null)
+  const [hapusFotoSedang, setHapusFotoSedang] = useState(false)
 
   const query = useQuery({
     queryKey: ["produk", "pemilik"],
@@ -95,14 +101,23 @@ export default function ProdukPage() {
   })
 
   const simpan = useMutation({
-    mutationFn: (nilai: FormProduk) => {
-      if (diedit) {
-        return ubahProduk(diedit.id, { ...nilai, aktif: diedit.aktif })
+    mutationFn: async (nilai: FormProduk) => {
+      const produk = diedit
+        ? await ubahProduk(diedit.id, { ...nilai, aktif: diedit.aktif })
+        : await buatProduk(nilai)
+      if (fotoFile) {
+        try {
+          await unggahFotoProduk(produk.id, fotoFile)
+          toast.success("Foto produk diunggah.")
+        } catch (e) {
+          toast.error(pesanError(e))
+        }
       }
-      return buatProduk(nilai)
+      return produk
     },
     onSuccess: (data) => {
       toast.success(diedit ? `Produk ${data.nama} diubah.` : `Produk ${data.nama} ditambahkan.`)
+      resetFotoState()
       setDialogBuka(false)
       setDiedit(null)
       queryClient.invalidateQueries({ queryKey: ["produk"] })
@@ -143,14 +158,22 @@ export default function ProdukPage() {
     onError: (e) => toast.error(pesanError(e)),
   })
 
+  const resetFotoState = () => {
+    if (fotoPreviewUrl) URL.revokeObjectURL(fotoPreviewUrl)
+    setFotoFile(null)
+    setFotoPreviewUrl(null)
+  }
+
   const bukaTambah = () => {
     setDiedit(null)
+    resetFotoState()
     form.reset({ kode: "", nama: "", harga: 0, stok: 0 })
     setDialogBuka(true)
   }
 
   const bukaUbah = (produk: Produk) => {
     setDiedit(produk)
+    resetFotoState()
     form.reset({ kode: produk.kode, nama: produk.nama, harga: produk.harga, stok: produk.stok })
     setDialogBuka(true)
   }
@@ -162,6 +185,37 @@ export default function ProdukPage() {
       return
     }
     simpanStok.mutate({ id: produk.id, stok: nilai })
+  }
+
+  const pilihFoto = (file: File | null) => {
+    if (!file) return
+    const tipeOk = ["image/jpeg", "image/png", "image/webp"].includes(file.type)
+    if (!tipeOk) {
+      toast.error("FORMAT FOTO TIDAK VALID")
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("UKURAN FOTO MELEBIHI BATAS")
+      return
+    }
+    if (fotoPreviewUrl) URL.revokeObjectURL(fotoPreviewUrl)
+    setFotoFile(file)
+    setFotoPreviewUrl(URL.createObjectURL(file))
+  }
+
+  const hapusFoto = async () => {
+    if (!diedit || !diedit.fotoUrl) return
+    setHapusFotoSedang(true)
+    try {
+      await hapusFotoProduk(diedit.id)
+      setDiedit({ ...diedit, fotoUrl: null })
+      toast.success("Foto produk dihapus.")
+      queryClient.invalidateQueries({ queryKey: ["produk"] })
+    } catch (e) {
+      toast.error(pesanError(e))
+    } finally {
+      setHapusFotoSedang(false)
+    }
   }
 
   const galat = form.formState.errors
@@ -211,7 +265,7 @@ export default function ProdukPage() {
       </div>
 
       {query.isLoading ? (
-        <TableSkeleton kolom={6} />
+        <TableSkeleton kolom={7} />
       ) : query.isError ? (
         <ErrorState pesan={pesanError(query.error)} onCobaLagi={() => query.refetch()} />
       ) : daftar.length === 0 ? (
@@ -235,6 +289,7 @@ export default function ProdukPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Foto</TableHead>
                   <TableHead>Kode</TableHead>
                   <TableHead>Nama</TableHead>
                   <TableHead className="text-right">Harga</TableHead>
@@ -246,6 +301,14 @@ export default function ProdukPage() {
               <TableBody>
                 {daftar.map((produk) => (
                   <TableRow key={produk.id}>
+                    <TableCell>
+                      <FotoProduk
+                        fotoUrl={produk.fotoUrl}
+                        alt={produk.nama}
+                        className="size-10 rounded-md"
+                        ukuranIkon="size-4"
+                      />
+                    </TableCell>
                     <TableCell className="font-mono text-xs">{produk.kode}</TableCell>
                     <TableCell className="font-medium">{produk.nama}</TableCell>
                     <TableCell className="tabular text-right">{formatRupiah(produk.harga)}</TableCell>
@@ -349,7 +412,10 @@ export default function ProdukPage() {
         open={dialogBuka}
         onOpenChange={(buka) => {
           setDialogBuka(buka)
-          if (!buka) setDiedit(null)
+          if (!buka) {
+            setDiedit(null)
+            resetFotoState()
+          }
         }}
       >
         <DialogContent className="sm:max-w-md">
@@ -400,6 +466,51 @@ export default function ProdukPage() {
                 {galat.stok ? <p className="text-xs text-destructive">{galat.stok.message}</p> : null}
               </div>
             </div>
+            <div className="flex flex-col gap-2">
+              <Label>Foto Produk (opsional)</Label>
+              <div className="flex items-center gap-3">
+                <div className="size-16 overflow-hidden rounded-md border border-border bg-muted">
+                  {fotoPreviewUrl ? (
+                    <img
+                      src={fotoPreviewUrl}
+                      alt="Pratinjau foto"
+                      className="size-full object-cover"
+                    />
+                  ) : diedit?.fotoUrl ? (
+                    <FotoProduk fotoUrl={diedit.fotoUrl} alt={diedit.nama} className="size-full" ukuranIkon="size-5" />
+                  ) : (
+                    <div className="flex size-full items-center justify-center text-muted-foreground">
+                      <ImageUp className="size-5" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col gap-2">
+                  <Input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => pilihFoto(e.target.files?.[0] ?? null)}
+                    className="h-9 text-xs"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    JPEG, PNG, atau WebP, maksimal 2 MB.
+                  </p>
+                </div>
+              </div>
+              {diedit?.fotoUrl ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                  disabled={hapusFotoSedang || simpan.isPending}
+                  onClick={hapusFoto}
+                >
+                  <Trash2 className="size-3.5" />
+                  {hapusFotoSedang ? "Menghapus..." : "Hapus Foto"}
+                </Button>
+              ) : null}
+            </div>
+
             <DialogFooter>
               <Button
                 type="button"

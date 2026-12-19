@@ -25,3 +25,17 @@ export async function ubahStokProduk(id: number, stok: number) {
   const { data } = await client.patch<Produk>(`/api/produk/${id}/stok`, { stok })
   return data
 }
+
+export async function unggahFotoProduk(id: number, file: File) {
+  const form = new FormData()
+  form.append("file", file)
+  const { data } = await client.post<Produk>(`/api/produk/${id}/foto`, form, {
+    headers: { "Content-Type": "multipart/form-data" },
+  })
+  return data
+}
+
+export async function hapusFotoProduk(id: number) {
+  const { data } = await client.delete<Produk>(`/api/produk/${id}/foto`)
+  return data
+}
