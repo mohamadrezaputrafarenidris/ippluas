@@ -5,9 +5,9 @@ H2/PostgreSQL) dan frontend web React + TypeScript (Vite, Tailwind CSS, shadcn/u
 
 Peran pengguna:
 
-- **Pelanggan**: melihat katalog, keranjang, pratinjau biaya, checkout, riwayat pesanan, poin dan tier.
-- **Kasir**: melihat pesanan masuk (polling 10 detik), detail pesanan, membayar TUNAI/QRIS, void, cetak struk.
-- **Pemilik**: dashboard dan grafik pendapatan, kelola produk, promo, akun kasir, laporan harian.
+- **Pelanggan**: dashboard, buat pesanan (katalog + keranjang dalam satu halaman dengan perhitungan otomatis), riwayat pesanan (detail tanpa struk), tanpa poin/tier.
+- **Kasir**: dashboard, pesanan masuk (polling 10 detik), detail pesanan, membayar TUNAI/QRIS, void, riwayat pesanan (filter, paginasi, cetak struk untuk SELESAI).
+- **Pemilik**: dashboard dan grafik pendapatan (Recharts biru), kelola produk (termasuk foto produk), promo, akun kasir, laporan harian.
 
 ## Struktur proyek
 
@@ -62,8 +62,9 @@ Contoh alur utama dan panduan uji manual ada di [frontend/README.md](frontend/RE
 
 - CORS dari properti `app.cors.allowed-origins`.
 - `GET /api/pengguna/saya`, `GET /api/produk?q=`, `PATCH /api/produk/{id}/stok`.
+- `POST /api/produk/{id}/foto`, `DELETE /api/produk/{id}/foto`, `GET /uploads/**`.
 - `POST /api/pesanan/pratinjau`, `GET /api/pesanan/{id}`.
-- `GET /api/kasir/pesanan?status=&tanggal=`, `GET /api/laporan/rentang`, `GET /api/laporan/ringkasan`.
+- `GET /api/kasir/pesanan?status=&tanggal=`, `GET /api/kasir/riwayat`, `GET /api/laporan/rentang`, `GET /api/laporan/ringkasan`.
 - Semua respons pesanan memuat `waktuDibuat`, `waktuBatasBayar`, `waktuServer`.
 
 Rinciannya ada di [backend/README.md](backend/README.md).
