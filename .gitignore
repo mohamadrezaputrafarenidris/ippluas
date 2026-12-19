@@ -39,3 +39,6 @@ serviceAccountKey*.json
 # OS
 Thumbs.db
 .DS_Store
+
+# Skrip verifikasi visual sementara
+.verify/

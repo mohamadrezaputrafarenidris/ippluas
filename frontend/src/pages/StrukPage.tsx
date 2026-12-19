@@ -2,7 +2,6 @@ import { Link, useParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowLeft, Printer } from "lucide-react"
 import { ambilStruk } from "@/api/pesanan"
-import { useAuth } from "@/context/AuthContext"
 import { pesanError } from "@/lib/error"
 import { formatRupiah, formatTanggalWaktu } from "@/lib/format"
 import { useJudulHalaman } from "@/hooks/useDokumenTitle"
@@ -25,7 +24,6 @@ function Baris({ label, nilai, tebal = false }: { label: string; nilai: string; 
 export default function StrukPage() {
   useJudulHalaman("Struk Pesanan")
   const { id } = useParams<{ id: string }>()
-  const { sesi } = useAuth()
   const pesananId = Number(id)
 
   const query = useQuery({
@@ -35,8 +33,6 @@ export default function StrukPage() {
     retry: false,
   })
 
-  const kembaliKe = sesi?.peran === "KASIR" ? "/kasir/pesanan" : "/pelanggan/riwayat"
-
   if (!Number.isFinite(pesananId) || pesananId <= 0) {
     return <ErrorState pesan="Pesanan tidak ditemukan." />
   }
@@ -45,13 +41,13 @@ export default function StrukPage() {
     <div className="mx-auto max-w-2xl px-4 py-6">
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
         <Button variant="outline" asChild>
-          <Link to={kembaliKe}>
+          <Link to="/kasir/pesanan">
             <ArrowLeft className="size-4" />
             Kembali
           </Link>
         </Button>
         <div className="flex items-center gap-2">
-          {sesi?.peran === "KASIR" && query.data ? (
+          {query.data ? (
             <Button variant="outline" asChild>
               <Link to={`/kasir/pesanan/${encodeURIComponent(query.data.kodePesanan)}`}>
                 Detail Pesanan

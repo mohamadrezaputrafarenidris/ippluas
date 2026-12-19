@@ -50,6 +50,7 @@ export interface Produk {
   harga: number
   stok: number
   aktif: boolean
+  fotoUrl: string | null
 }
 
 export interface ProdukRequest {
@@ -198,11 +199,31 @@ export interface Ringkasan {
   stokMenipis: Produk[]
 }
 
+export interface RiwayatKasirItem {
+  id: number
+  kodePesanan: string
+  namaPelanggan: string | null
+  status: StatusPesanan
+  total: number
+  metodeBayar: MetodePembayaran | null
+  waktuDibuat: string
+  waktuBayar: string | null
+}
+
+export interface RiwayatKasirResponse {
+  content: RiwayatKasirItem[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
 export interface ItemKeranjang {
   produkId: number
   kode: string
   nama: string
   harga: number
   stok: number
+  fotoUrl: string | null
   jumlah: number
 }

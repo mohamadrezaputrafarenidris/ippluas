@@ -1,7 +1,7 @@
-import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Eye, Printer, XCircle } from "lucide-react"
+import { Eye, XCircle } from "lucide-react"
 import { toast } from "sonner"
 import { batalkanPesananPelanggan, daftarPesananSaya } from "@/api/pesanan"
 import { pesanError } from "@/lib/error"
@@ -31,6 +31,7 @@ type FilterStatus = "SEMUA" | StatusPesanan
 
 export default function RiwayatPage() {
   useJudulHalaman("Riwayat Pesanan")
+  const location = useLocation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState<FilterStatus>("SEMUA")
@@ -44,6 +45,14 @@ export default function RiwayatPage() {
     refetchIntervalInBackground: false,
   })
 
+  useEffect(() => {
+    const detailId = (location.state as { detailId?: number } | null)?.detailId
+    if (!detailId || !query.data) return
+    const ketemu = query.data.find((p) => p.id === detailId)
+    if (ketemu) setDetail(ketemu)
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location, query.data, navigate])
+
   const batal = useMutation({
     mutationFn: (id: number) => batalkanPesananPelanggan(id),
     onSuccess: () => {
@@ -51,7 +60,6 @@ export default function RiwayatPage() {
       setBatalDipesan(null)
       setDetail(null)
       queryClient.invalidateQueries({ queryKey: ["pesanan-saya"] })
-      queryClient.invalidateQueries({ queryKey: ["profil"] })
     },
     onError: (e) => {
       toast.error(pesanError(e))
@@ -83,7 +91,7 @@ export default function RiwayatPage() {
           </Select>
         </div>
         <Button asChild>
-          <Link to="/pelanggan/katalog">Pesan Lagi</Link>
+          <Link to="/pelanggan/pesan">Pesan Lagi</Link>
         </Button>
       </div>
 
@@ -97,7 +105,7 @@ export default function RiwayatPage() {
           aksi={
             filter === "SEMUA" ? (
               <Button asChild variant="outline" size="sm">
-                <Link to="/pelanggan/katalog">Lihat Katalog</Link>
+                <Link to="/pelanggan/pesan">Buat Pesanan</Link>
               </Button>
             ) : (
               <Button variant="outline" size="sm" onClick={() => setFilter("SEMUA")}>
@@ -151,16 +159,6 @@ export default function RiwayatPage() {
                           >
                             <XCircle className="size-3.5" />
                             Batalkan
-                          </Button>
-                        ) : null}
-                        {p.status === "SELESAI" ? (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => navigate(`/struk/${p.id}`)}
-                          >
-                            <Printer className="size-3.5" />
-                            Struk
                           </Button>
                         ) : null}
                       </div>
@@ -227,9 +225,11 @@ export default function RiwayatPage() {
               <div>
                 <BarisBiaya label="Subtotal" nilai={formatRupiah(detail.subtotal)} />
                 <BarisBiaya
-                  label="Diskon promo"
+                  label="Diskon"
                   keterangan={detail.kodePromo ? detail.kodePromo : undefined}
-                  nilai={`-${formatRupiah(detail.diskon)}`}
+                  nilai={
+                    detail.diskon > 0 ? `-${formatRupiah(detail.diskon)}` : formatRupiah(0)
+                  }
                 />
                 <BarisBiaya label="Pajak" keterangan="10%" nilai={formatRupiah(detail.pajak)} />
                 <Separator className="my-2" />
@@ -253,12 +253,6 @@ export default function RiwayatPage() {
               ) : null}
 
               <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                {detail.status === "SELESAI" ? (
-                  <Button variant="outline" onClick={() => navigate(`/struk/${detail.id}`)}>
-                    <Printer className="size-4" />
-                    Lihat Struk
-                  </Button>
-                ) : null}
                 {detail.status === "MENUNGGU_BAYAR" ? (
                   <Button variant="destructive" onClick={() => setBatalDipesan(detail)}>
                     <XCircle className="size-4" />

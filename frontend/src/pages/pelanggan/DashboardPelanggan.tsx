@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowRight, Award, Clock, Receipt, ShoppingCart } from "lucide-react"
-import { ambilProfil } from "@/api/auth"
+import { ArrowRight, Clock, Receipt } from "lucide-react"
 import { daftarPesananSaya } from "@/api/pesanan"
 import { useAuth } from "@/context/AuthContext"
 import { pesanError } from "@/lib/error"
@@ -9,7 +8,6 @@ import { formatJamWita, formatRupiah, formatTanggalWaktu } from "@/lib/format"
 import { PageHeader } from "@/components/common/PageHeader"
 import { StatusBadge } from "@/components/common/StatusBadge"
 import { EmptyState, ErrorState } from "@/components/common/State"
-import { KartuSkeleton } from "@/components/common/DataView"
 import { HitungMundur } from "@/components/common/HitungMundur"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,11 +17,6 @@ import { useJudulHalaman } from "@/hooks/useDokumenTitle"
 export default function DashboardPelanggan() {
   useJudulHalaman("Dashboard")
   const { sesi } = useAuth()
-
-  const profil = useQuery({
-    queryKey: ["profil"],
-    queryFn: ambilProfil,
-  })
 
   const pesanan = useQuery({
     queryKey: ["pesanan-saya"],
@@ -43,32 +36,20 @@ export default function DashboardPelanggan() {
         deskripsi="Ringkasan akun dan pesanan Anda."
         aksi={
           <Button asChild>
-            <Link to="/pelanggan/katalog">
-              <ShoppingCart className="size-4" />
-              Pesan Sekarang
-            </Link>
+            <Link to="/pelanggan/pesan">Pesan Sekarang</Link>
           </Button>
         }
       />
 
-      {profil.isLoading ? (
-        <KartuSkeleton jumlah={3} />
-      ) : profil.isError ? (
-        <ErrorState pesan={pesanError(profil.error)} onCobaLagi={() => profil.refetch()} />
-      ) : profil.data ? (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <CardTitle className="text-muted-foreground">Total Poin</CardTitle>
-              <Award className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="tabular text-2xl font-semibold">{profil.data.totalPoin ?? 0}</div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Tier {profil.data.tier ?? "-"} · Pengali x{profil.data.pengali ?? 1}
-              </p>
-            </CardContent>
-          </Card>
+      {pesanan.isLoading ? (
+        <div className="grid grid-cols-2 gap-4">
+          <Skeleton className="h-24 w-full rounded-lg" />
+          <Skeleton className="h-24 w-full rounded-lg" />
+        </div>
+      ) : pesanan.isError ? (
+        <ErrorState pesan={pesanError(pesanan.error)} onCobaLagi={() => pesanan.refetch()} />
+      ) : (
+        <div className="grid grid-cols-2 gap-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-muted-foreground">Menunggu Pembayaran</CardTitle>
@@ -87,17 +68,17 @@ export default function DashboardPelanggan() {
             <CardContent>
               <div className="tabular text-2xl font-semibold">{daftar.length}</div>
               <Link
-                to="/pelanggan/poin"
+                to="/pelanggan/riwayat"
                 className="mt-1 inline-block text-xs font-medium text-primary underline-offset-4 hover:underline"
               >
-                Lihat poin dan tier
+                Lihat riwayat
               </Link>
             </CardContent>
           </Card>
         </div>
-      ) : null}
+      )}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="mt-8 flex flex-col gap-8">
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2>Menunggu Pembayaran</h2>
@@ -111,7 +92,7 @@ export default function DashboardPelanggan() {
               pesan="Tidak ada pesanan yang menunggu pembayaran."
               aksi={
                 <Button variant="outline" size="sm" asChild>
-                  <Link to="/pelanggan/katalog">Buka Katalog</Link>
+                  <Link to="/pelanggan/pesan">Buat Pesanan</Link>
                 </Button>
               }
             />
@@ -119,26 +100,22 @@ export default function DashboardPelanggan() {
             <div className="flex flex-col gap-3">
               {menunggu.map((p) => (
                 <Card key={p.id}>
-                  <CardContent className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2">
+                  <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-1">
                       <span className="font-medium">{p.kodePesanan}</span>
-                      <StatusBadge status={p.status} />
+                      <span className="tabular text-sm font-semibold">{formatRupiah(p.total)}</span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className="tabular font-semibold">{formatRupiah(p.total)}</span>
-                      <span className="text-muted-foreground">
-                        Bayar sebelum {formatJamWita(p.waktuBatasBayar)} WITA
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-xs text-muted-foreground">
+                        Batas bayar {formatJamWita(p.waktuBatasBayar)} WITA
                       </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
                       <HitungMundur batasBayar={p.waktuBatasBayar} waktuServer={p.waktuServer} />
-                      <Link
-                        to="/pelanggan/riwayat"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
-                      >
-                        Lihat Detail
-                        <ArrowRight className="size-3.5" />
-                      </Link>
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to="/pelanggan/riwayat" state={{ detailId: p.id }}>
+                          Detail
+                          <ArrowRight className="size-3.5" />
+                        </Link>
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -166,7 +143,7 @@ export default function DashboardPelanggan() {
               pesan="Belum ada pesanan."
               aksi={
                 <Button variant="outline" size="sm" asChild>
-                  <Link to="/pelanggan/katalog">Mulai Pesan</Link>
+                  <Link to="/pelanggan/pesan">Buat Pesanan</Link>
                 </Button>
               }
             />

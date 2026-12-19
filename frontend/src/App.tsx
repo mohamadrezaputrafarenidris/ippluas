@@ -12,11 +12,8 @@ import RegisterPage from "@/pages/RegisterPage"
 import AksesDitolakPage from "@/pages/AksesDitolakPage"
 import StrukPage from "@/pages/StrukPage"
 import DashboardPelanggan from "@/pages/pelanggan/DashboardPelanggan"
-import KatalogPage from "@/pages/pelanggan/KatalogPage"
-import KeranjangPage from "@/pages/pelanggan/KeranjangPage"
-import CheckoutPage from "@/pages/pelanggan/CheckoutPage"
+import BuatPesananPage from "@/pages/pelanggan/BuatPesananPage"
 import RiwayatPage from "@/pages/pelanggan/RiwayatPage"
-import PoinPage from "@/pages/pelanggan/PoinPage"
 import DashboardKasir from "@/pages/kasir/DashboardKasir"
 import PesananMasukPage from "@/pages/kasir/PesananMasukPage"
 import DetailPesananKasirPage from "@/pages/kasir/DetailPesananKasirPage"
@@ -44,8 +41,8 @@ function HalamanAwal() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <KeranjangProvider>
+      <KeranjangProvider>
+        <AuthProvider>
           <BrowserRouter>
             <Toaster />
             <Routes>
@@ -57,12 +54,12 @@ export default function App() {
               <Route element={<ProtectedRoute peran="PELANGGAN" />}>
                 <Route element={<LayoutPelanggan />}>
                   <Route path="/pelanggan" element={<DashboardPelanggan />} />
-                  <Route path="/pelanggan/katalog" element={<KatalogPage />} />
-                  <Route path="/pelanggan/keranjang" element={<KeranjangPage />} />
-                  <Route path="/pelanggan/checkout" element={<CheckoutPage />} />
+                  <Route path="/pelanggan/pesan" element={<BuatPesananPage />} />
                   <Route path="/pelanggan/riwayat" element={<RiwayatPage />} />
-                  <Route path="/pelanggan/poin" element={<PoinPage />} />
                 </Route>
+                <Route path="/pelanggan/katalog" element={<Navigate to="/pelanggan/pesan" replace />} />
+                <Route path="/pelanggan/keranjang" element={<Navigate to="/pelanggan/pesan" replace />} />
+                <Route path="/pelanggan/checkout" element={<Navigate to="/pelanggan/pesan" replace />} />
               </Route>
 
               <Route element={<ProtectedRoute peran="KASIR" />}>
@@ -83,15 +80,15 @@ export default function App() {
                 </Route>
               </Route>
 
-              <Route element={<ProtectedRoute peran={["PELANGGAN", "KASIR"]} />}>
+              <Route element={<ProtectedRoute peran="KASIR" />}>
                 <Route path="/struk/:id" element={<StrukPage />} />
               </Route>
 
               <Route path="*" element={<HalamanAwal />} />
             </Routes>
           </BrowserRouter>
-        </KeranjangProvider>
-      </AuthProvider>
+        </AuthProvider>
+      </KeranjangProvider>
     </QueryClientProvider>
   )
 }

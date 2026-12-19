@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
 import { bacaSesi, hapusSesi, simpanSesi, type Sesi } from "@/api/client"
 import { login as apiLogin } from "@/api/auth"
+import { useKeranjang } from "@/context/KeranjangContext"
 import type { Peran } from "@/types"
 
 interface AuthContextValue {
@@ -13,6 +14,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [sesi, setSesi] = useState<Sesi | null>(() => bacaSesi())
+  const keranjang = useKeranjang()
 
   const masuk = useCallback(async (username: string, password: string) => {
     const res = await apiLogin(username, password)
@@ -28,10 +30,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return baru
   }, [])
 
+  const { kosongkan, aturKodePromo } = keranjang
   const keluar = useCallback(() => {
     hapusSesi()
     setSesi(null)
-  }, [])
+    kosongkan()
+    aturKodePromo("")
+  }, [kosongkan, aturKodePromo])
 
   const value = useMemo(() => ({ sesi, masuk, keluar }), [sesi, masuk, keluar])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

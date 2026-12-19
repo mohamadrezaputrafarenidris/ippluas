@@ -60,6 +60,7 @@ export function KeranjangProvider({ children }: { children: ReactNode }) {
           nama: produk.nama,
           harga: produk.harga,
           stok: produk.stok,
+          fotoUrl: produk.fotoUrl,
           jumlah,
         },
       ]
