@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import { daftarFcmToken, pasangListenerPesan } from "@/lib/fcm"
 import { bacaSesi, hapusSesi, simpanSesi, type Sesi } from "@/api/client"
 import { login as apiLogin } from "@/api/auth"
 import { useKeranjang } from "@/context/KeranjangContext"
@@ -15,6 +16,14 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [sesi, setSesi] = useState<Sesi | null>(() => bacaSesi())
   const keranjang = useKeranjang()
+
+  useEffect(() => {
+    if (!sesi) return
+    let berhenti = () => {}
+    daftarFcmToken().catch(() => {})
+    berhenti = pasangListenerPesan()
+    return () => berhenti()
+  }, [sesi])
 
   const masuk = useCallback(async (username: string, password: string) => {
     const res = await apiLogin(username, password)

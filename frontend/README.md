@@ -134,3 +134,18 @@ Pastikan backend dan frontend berjalan, lalu buka http://localhost:5173.
     kembali ke `/pelanggan`. Tanpa token, semua rute terlindungi mengarah ke `/login`.
 
 Contoh alur yang sama bisa diuji lewat Swagger UI backend di http://localhost:8080/swagger-ui.html.
+
+## Notifikasi FCM (opsional)
+
+Backend sudah mengirim notifikasi FCM untuk pesanan dibuat/selesai/dibatalkan. Frontend mendaftarkan token FCM
+saat pengguna login, bila konfigurasi Firebase Web App tersedia.
+
+1. Buat Firebase Web App di Firebase Console, lalu aktifkan Cloud Messaging.
+2. Buat file `frontend/.env.local` dengan variabel:
+   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`,
+   `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`,
+   `VITE_FIREBASE_VAPID_KEY`.
+3. Isi konfigurasi yang sama di `frontend/public/firebase-messaging-sw.js` (ganti placeholder `ISI_*`).
+4. Jalankan ulang dev server. Browser akan meminta izin notifikasi; token dikirim ke `/api/pengguna/fcm-token`.
+
+Bila variabel tidak diisi, FCM dinonaktifkan dan aplikasi tetap berjalan (notifikasi hanya dicatat di backend).

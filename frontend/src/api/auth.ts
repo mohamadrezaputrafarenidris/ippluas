@@ -15,3 +15,8 @@ export async function ambilProfil() {
   const { data } = await client.get<ProfilResponse>("/api/pengguna/saya")
   return data
 }
+
+export async function perbaruiFcmToken(token: string) {
+  const { data } = await client.put<UserResponse>("/api/pengguna/fcm-token", { token })
+  return data
+}
