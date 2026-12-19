@@ -47,6 +47,7 @@ export function FotoProduk({
       src={urlFotoProduk(fotoUrl)}
       alt={alt}
       loading="lazy"
+      decoding="async"
       onError={() => setGagal(true)}
       className={cn("object-cover", className)}
     />

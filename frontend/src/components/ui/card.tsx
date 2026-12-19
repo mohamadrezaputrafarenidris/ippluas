@@ -9,7 +9,7 @@ function Card({
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-4 rounded-lg border border-border bg-card py-4 text-sm text-card-foreground",
+        "flex flex-col gap-4 rounded-lg border border-border bg-card py-4 text-sm text-card-foreground shadow-flat",
         className
       )}
       {...props}

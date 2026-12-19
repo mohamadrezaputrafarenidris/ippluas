@@ -3,7 +3,7 @@ export function TableSkeleton({ kolom = 4, baris = 5 }: { kolom?: number; baris?
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="h-10 border-b border-border bg-muted" />
       {Array.from({ length: baris }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 border-b border-border px-4 py-3 last:border-0">
+        <div key={i} className="flex items-center gap-3 border-b border-border px-3 py-3 last:border-0">
           {Array.from({ length: kolom }).map((_, j) => (
             <div key={j} className="h-4 flex-1 animate-pulse rounded bg-muted" />
           ))}
