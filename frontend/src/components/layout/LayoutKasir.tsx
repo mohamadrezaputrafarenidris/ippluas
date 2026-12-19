@@ -7,5 +7,5 @@ const items: ItemNavigasi[] = [
 ]
 
 export function LayoutKasir() {
-  return <NavigasiAtas judulAplikasi="Kasir UMKM" items={items} />
+  return <NavigasiAtas judulAplikasi="RM SIDU" items={items} />
 }

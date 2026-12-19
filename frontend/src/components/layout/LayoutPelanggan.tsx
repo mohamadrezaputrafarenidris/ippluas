@@ -20,7 +20,7 @@ export function LayoutPelanggan() {
 
   return (
     <NavigasiAtas
-      judulAplikasi="Kasir UMKM"
+      judulAplikasi="RM SIDU"
       items={items}
       aksiKanan={
         <Link

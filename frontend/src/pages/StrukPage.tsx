@@ -73,7 +73,7 @@ export default function StrukPage() {
         <Card id="area-struk" className="rounded-lg">
           <CardContent className="flex flex-col gap-3 font-mono text-xs leading-relaxed">
             <div className="text-center">
-              <div className="text-sm font-semibold">KASIR UMKM</div>
+              <div className="text-sm font-semibold">RM SIDU</div>
               <div className="mt-1">Struk Pesanan</div>
             </div>
             <Separator />

@@ -1,7 +1,7 @@
 import axios from "axios"
 import type { Peran } from "@/types"
 
-export const KUNCI_SESI = "kasir-umkm-sesi"
+export const KUNCI_SESI = "rm-sidu-sesi"
 
 export interface Sesi {
   token: string

@@ -67,7 +67,7 @@ export default function RegisterPage() {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-center gap-2 text-base font-semibold">
           <Store className="size-5" />
-          <span>Kasir UMKM</span>
+          <span>RM SIDU</span>
         </div>
         <Card>
           <CardHeader>

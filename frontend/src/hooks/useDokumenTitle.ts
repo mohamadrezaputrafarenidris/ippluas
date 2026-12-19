@@ -2,6 +2,6 @@ import { useEffect } from "react"
 
 export function useJudulHalaman(judul: string) {
   useEffect(() => {
-    document.title = `${judul} - Kasir UMKM`
+    document.title = `${judul} - RM SIDU`
   }, [judul])
 }
