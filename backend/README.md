@@ -1,7 +1,7 @@
-# Backend - Sistem Kasir UMKM
+# Backend - RM SIDU
 
-REST API Spring Boot 3.5 (Java 17, Maven): pelanggan memesan dan membayar di kasir, pemilik mengelola
-produk, promo, akun kasir, dan melihat laporan.
+REST API Spring Boot 3.5 (Java 17, Maven) untuk RM SIDU: pelanggan memesan dan membayar di kasir,
+pemilik mengelola produk (termasuk foto produk), promo, akun kasir, dan melihat laporan.
 
 Stack: Spring Web, Spring Data JPA, Spring Security (JWT HS256, BCrypt), Validation, Spring Scheduling,
 H2 (profil `dev`), PostgreSQL (profil `prod`), Firebase Admin SDK (FCM), Springdoc OpenAPI.
@@ -68,6 +68,7 @@ Salin `.env.example` menjadi `.env` (tidak di-commit) atau set langsung di envir
 | `FIREBASE_CREDENTIALS_PATH` | Opsional | Path file service account Firebase di luar repositori. Bila kosong atau file tidak ada, aplikasi memakai `NoOpFirebaseClient` yang hanya mencatat notifikasi ke log. |
 | `SERVER_PORT` | Opsional | Port HTTP (default 8080). |
 | `CORS_ALLOWED_ORIGINS` | Opsional | Origin frontend yang diizinkan, pisahkan dengan koma. Default `http://localhost:5173`. |
+| `UPLOAD_DIR` | Opsional | Folder penyimpanan foto produk. Default `./uploads` (relatif terhadap folder kerja backend). Folder ini diabaikan Git. |
 
 Jangan menaruh file kredensial di repositori.
 
@@ -115,6 +116,10 @@ Format error seragam: `{"status":400,"kode":"STOK_TIDAK_CUKUP","pesan":"STOK TID
 | GET | `/api/kasir/pesanan?status=&tanggal=` | KASIR | `status` default `MENUNGGU_BAYAR`. `tanggal` opsional (yyyy-MM-dd, WITA): untuk SELESAI memakai tanggal `waktuBayar`; untuk status lain memakai tanggal `waktuDibuat`. |
 | GET | `/api/laporan/rentang?dari=&sampai=` | PEMILIK | Per tanggal inklusif (maksimal 31 hari): jumlah pesanan SELESAI dan total pendapatan. Respons `{dari, sampai, jumlahPesananSelesai, totalPendapatan, hari:[{tanggal, jumlahPesananSelesai, totalPendapatan}]}`. |
 | GET | `/api/laporan/ringkasan` | PEMILIK | `tanggal`, `jumlahPesananSelesai` dan `totalPendapatan` hari ini, `produkTerlaris` (5 produk terlaris hari ini), `stokMenipis` (produk aktif dengan stok < `STOK_MENIPIS_AMBANG` = 5). |
+| POST | `/api/produk/{id}/foto` | PEMILIK | Unggah foto produk (`multipart/form-data`, part `file`). Hanya JPEG, PNG, atau WebP (tipe konten dan ekstensi diperiksa); maksimal 2 MB. Nama berkas di server acak (UUID). Foto lama dihapus bila ada. Respons: produk yang diperbarui dengan `fotoUrl` (mis. `/uploads/produk/<uuid>.jpg`). Error: `FORMAT FOTO TIDAK VALID` (400), `UKURAN FOTO MELEBIHI BATAS` (400), `PRODUK TIDAK DITEMUKAN` (404). |
+| DELETE | `/api/produk/{id}/foto` | PEMILIK | Hapus berkas foto dan kosongkan `fotoUrl`. Respons: produk yang diperbarui. |
+| GET | `/uploads/**` | Publik | Berkas statis dari `app.upload-dir` (foto produk). Tidak memerlukan token. |
+| GET | `/api/kasir/riwayat?status=&dari=&sampai=&q=&page=0&size=20` | KASIR | Riwayat pesanan SELESAI/DIBATALKAN (kosong = keduanya; `MENUNGGU_BAYAR` ditolak 400 `STATUS TIDAK VALID`). `dari`/`sampai` opsional (yyyy-MM-dd, WITA, inklusif) berdasarkan `waktuDibuat`; `q` mencari sebagian kode pesanan; urut `waktuDibuat` menurun; `size` maksimal 100. Respons: `{content:[{id, kodePesanan, namaPelanggan, status, total, metodeBayar, waktuDibuat, waktuBayar}], page, size, totalElements, totalPages}`. `dari` > `sampai` menghasilkan 400 `RENTANG TANGGAL TIDAK VALID`. |
 
 CORS: origin dari `app.cors.allowed-origins` (default `http://localhost:5173`), method
 GET/POST/PUT/PATCH/DELETE/OPTIONS, header `Authorization` dan `Content-Type`.

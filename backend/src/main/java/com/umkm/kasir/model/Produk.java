@@ -30,6 +30,9 @@ public class Produk {
     @Column(nullable = false)
     private boolean aktif = true;
 
+    @Column(length = 255)
+    private String fotoUrl;
+
     public Long getId() {
         return id;
     }
@@ -76,5 +79,13 @@ public class Produk {
 
     public void setAktif(boolean aktif) {
         this.aktif = aktif;
+    }
+
+    public String getFotoUrl() {
+        return fotoUrl;
+    }
+
+    public void setFotoUrl(String fotoUrl) {
+        this.fotoUrl = fotoUrl;
     }
 }

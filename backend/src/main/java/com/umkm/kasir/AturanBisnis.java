@@ -59,6 +59,12 @@ public final class AturanBisnis {
     public static final long MAKS_HARI_LAPORAN_RENTANG = 31L;
     /** Jumlah produk terlaris untuk ringkasan pemilik. */
     public static final int JUMLAH_PRODUK_TERLARIS = 5;
+    /** Ukuran maksimal foto produk dalam byte (2 MB). */
+    public static final long MAKS_UKURAN_FOTO_BYTE = 2L * 1024L * 1024L;
+    /** Ukuran halaman bawaan riwayat kasir. */
+    public static final int UKURAN_HALAMAN_RIWAYAT_BAWAAN = 20;
+    /** Ukuran halaman maksimal riwayat kasir. */
+    public static final int UKURAN_HALAMAN_RIWAYAT_MAKS = 100;
     /** Zona waktu server. */
     public static final String ZONA_WAKTU = "Asia/Makassar";
     /** Panjang kode pesanan acak setelah prefix tanggal. */
@@ -126,6 +132,8 @@ public final class AturanBisnis {
     public static final String KODE_TANGGAL_TIDAK_VALID = "TANGGAL_TIDAK_VALID";
     public static final String KODE_RENTANG_TANGGAL_TIDAK_VALID = "RENTANG_TANGGAL_TIDAK_VALID";
     public static final String KODE_BUKAN_AKUN_KASIR = "BUKAN_AKUN_KASIR";
+    public static final String KODE_FORMAT_FOTO_TIDAK_VALID = "FORMAT_FOTO_TIDAK_VALID";
+    public static final String KODE_UKURAN_FOTO_MELEBIHI_BATAS = "UKURAN_FOTO_MELEBIHI_BATAS";
     public static final String KODE_VALIDASI_GAGAL = "VALIDASI_GAGAL";
     public static final String KODE_FORMAT_TIDAK_VALID = "FORMAT_TIDAK_VALID";
     public static final String KODE_PARAMETER_TIDAK_VALID = "PARAMETER_TIDAK_VALID";
@@ -137,7 +145,7 @@ public final class AturanBisnis {
     // Template pesan notifikasi FCM
     // ---------------------------------------------------------------------
 
-    public static final String NOTIF_JUDUL = "Sistem Kasir UMKM";
+    public static final String NOTIF_JUDUL = "RM SIDU";
     public static final String NOTIF_PESANAN_DIBUAT_PELANGGAN = "Pesanan #%s dibuat. Bayar di kasir sebelum %s.";
     public static final String NOTIF_PESANAN_DIBUAT_KASIR = "Pesanan baru #%s menunggu pembayaran.";
     public static final String NOTIF_PESANAN_SELESAI_PELANGGAN = "Pesanan #%s selesai. Poin +%d.";

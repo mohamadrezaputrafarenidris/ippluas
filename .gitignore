@@ -13,6 +13,10 @@ dist/
 data/
 backend/data/
 
+# Foto produk yang diunggah saat runtime
+uploads/
+backend/uploads/
+
 # Kredensial Firebase (service account) - JANGAN pernah di-commit
 secrets/
 credentials/

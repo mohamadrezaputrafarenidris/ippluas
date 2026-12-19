@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,6 +22,8 @@ public interface PesananRepository extends JpaRepository<Pesanan, Long> {
     List<Pesanan> findByPelangganIdOrderByWaktuDibuatDesc(Long pelangganId);
 
     List<Pesanan> findByStatusOrderByWaktuDibuatDesc(StatusPesanan status);
+
+    List<Pesanan> findByStatusInOrderByWaktuDibuatDesc(Collection<StatusPesanan> statuses);
 
     List<Pesanan> findAllByOrderByWaktuDibuatDesc();
 

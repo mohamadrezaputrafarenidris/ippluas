@@ -1,4 +1,4 @@
-# Frontend - Sistem Kasir UMKM
+# Frontend - RM SIDU
 
 Web React + TypeScript (Vite, Tailwind CSS v4, shadcn/ui, Axios, React Router, TanStack Query,
 react-hook-form + zod, Recharts, lucide-react, sonner). Semua teks antarmuka berbahasa Indonesia.

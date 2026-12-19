@@ -1,7 +1,7 @@
-# Sistem Kasir UMKM dengan Pemesanan Pelanggan
+# RM SIDU
 
-Aplikasi kasir UMKM lengkap: REST API Spring Boot 3 (Java 17, Maven, JWT, H2/PostgreSQL) dan
-frontend web React + TypeScript (Vite, Tailwind CSS, shadcn/ui).
+RM SIDU adalah aplikasi kasir dengan pemesanan pelanggan: REST API Spring Boot 3 (Java 17, Maven, JWT,
+H2/PostgreSQL) dan frontend web React + TypeScript (Vite, Tailwind CSS, shadcn/ui).
 
 Peran pengguna:
 

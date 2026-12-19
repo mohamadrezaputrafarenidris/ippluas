@@ -56,6 +56,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs/**", "/h2-console/**", "/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/produk", "/api/produk/**").authenticated()
                         .requestMatchers("/api/produk/**").hasRole("PEMILIK")
                         .requestMatchers("/api/promo/**").hasRole("PEMILIK")

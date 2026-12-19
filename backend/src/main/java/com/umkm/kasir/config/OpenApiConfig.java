@@ -14,9 +14,9 @@ public class OpenApiConfig {
     public OpenAPI kasirUmkmOpenApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Sistem Kasir UMKM")
+                        .title("RM SIDU")
                         .version("1.0.0")
-                        .description("REST API sistem kasir UMKM dengan pemesanan pelanggan. "
+                        .description("REST API RM SIDU (sistem kasir dengan pemesanan pelanggan). "
                                 + "Gunakan tombol Authorize dan masukkan token JWT dari /api/auth/login."))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth", new SecurityScheme()

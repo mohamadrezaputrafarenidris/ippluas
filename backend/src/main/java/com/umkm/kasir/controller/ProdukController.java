@@ -5,6 +5,7 @@ import com.umkm.kasir.dto.request.ProdukRequest;
 import com.umkm.kasir.dto.request.StokRequest;
 import com.umkm.kasir.dto.response.ErrorResponse;
 import com.umkm.kasir.dto.response.ProdukResponse;
+import com.umkm.kasir.service.FotoProdukService;
 import com.umkm.kasir.service.ProdukService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -24,7 +25,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -35,9 +38,11 @@ import java.util.List;
 public class ProdukController {
 
     private final ProdukService produkService;
+    private final FotoProdukService fotoProdukService;
 
-    public ProdukController(ProdukService produkService) {
+    public ProdukController(ProdukService produkService, FotoProdukService fotoProdukService) {
         this.produkService = produkService;
+        this.fotoProdukService = fotoProdukService;
     }
 
     @GetMapping
@@ -99,6 +104,37 @@ public class ProdukController {
     })
     public ProdukResponse ubahStok(@PathVariable Long id, @Valid @RequestBody StokRequest request) {
         return produkService.ubahStok(id, request.stok());
+    }
+
+    @PostMapping("/{id}/foto")
+    @Operation(summary = "Unggah foto produk (Pemilik)",
+            description = "multipart/form-data dengan part \"file\". Hanya JPEG, PNG, atau WebP; maksimal 2 MB. "
+                    + "Nama berkas di server dibuat acak. Bila produk sudah punya foto, berkas lama dihapus.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Foto produk diperbarui"),
+            @ApiResponse(responseCode = "400", description = "Format foto tidak valid atau ukuran melebihi batas",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Produk tidak ditemukan",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ProdukResponse unggahFoto(@PathVariable Long id, @RequestPart("file") MultipartFile file) {
+        return fotoProdukService.simpanFoto(id, file);
+    }
+
+    @DeleteMapping("/{id}/foto")
+    @Operation(summary = "Hapus foto produk (Pemilik)",
+            description = "Menghapus berkas foto dan mengosongkan fotoUrl produk.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Foto produk dihapus"),
+            @ApiResponse(responseCode = "403", description = "Peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Produk tidak ditemukan",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ProdukResponse hapusFoto(@PathVariable Long id) {
+        return fotoProdukService.hapusFoto(id);
     }
 
     @DeleteMapping("/{id}")

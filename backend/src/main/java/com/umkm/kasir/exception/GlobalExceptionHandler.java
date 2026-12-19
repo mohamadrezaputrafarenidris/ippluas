@@ -17,6 +17,9 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Clock;
@@ -66,6 +69,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleMissingParam(MissingServletRequestParameterException ex) {
         return build(HttpStatus.BAD_REQUEST, AturanBisnis.KODE_PARAMETER_TIDAK_VALID,
                 AturanBisnis.pesanDariKode(AturanBisnis.KODE_PARAMETER_TIDAK_VALID));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleUploadSize(MaxUploadSizeExceededException ex) {
+        return build(HttpStatus.BAD_REQUEST, AturanBisnis.KODE_UKURAN_FOTO_MELEBIHI_BATAS,
+                AturanBisnis.pesanDariKode(AturanBisnis.KODE_UKURAN_FOTO_MELEBIHI_BATAS));
+    }
+
+    @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class})
+    public ResponseEntity<ErrorResponse> handleMultipart(Exception ex) {
+        return build(HttpStatus.BAD_REQUEST, AturanBisnis.KODE_FORMAT_FOTO_TIDAK_VALID,
+                AturanBisnis.pesanDariKode(AturanBisnis.KODE_FORMAT_FOTO_TIDAK_VALID));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

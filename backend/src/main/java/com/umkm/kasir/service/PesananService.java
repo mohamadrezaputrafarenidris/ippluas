@@ -7,6 +7,8 @@ import com.umkm.kasir.dto.response.DetailPesananResponse;
 import com.umkm.kasir.dto.response.PembayaranResponse;
 import com.umkm.kasir.dto.response.PesananResponse;
 import com.umkm.kasir.dto.response.PratinjauResponse;
+import com.umkm.kasir.dto.response.RiwayatKasirItem;
+import com.umkm.kasir.dto.response.RiwayatKasirResponse;
 import com.umkm.kasir.event.PesananDibatalkanEvent;
 import com.umkm.kasir.event.PesananDibuatEvent;
 import com.umkm.kasir.exception.BusinessException;
@@ -18,11 +20,13 @@ import com.umkm.kasir.model.Peran;
 import com.umkm.kasir.model.Produk;
 import com.umkm.kasir.model.Promo;
 import com.umkm.kasir.model.StatusPesanan;
+import com.umkm.kasir.model.User;
 import com.umkm.kasir.repository.DetailPesananRepository;
 import com.umkm.kasir.repository.PelangganRepository;
 import com.umkm.kasir.repository.PembayaranRepository;
 import com.umkm.kasir.repository.PesananRepository;
 import com.umkm.kasir.repository.ProdukRepository;
+import com.umkm.kasir.repository.UserRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +53,7 @@ public class PesananService {
     private final PelangganRepository pelangganRepository;
     private final ProdukRepository produkRepository;
     private final PembayaranRepository pembayaranRepository;
+    private final UserRepository userRepository;
     private final StokService stokService;
     private final PromoService promoService;
     private final PerhitunganService perhitunganService;
@@ -58,14 +63,16 @@ public class PesananService {
 
     public PesananService(PesananRepository pesananRepository, DetailPesananRepository detailPesananRepository,
                           PelangganRepository pelangganRepository, ProdukRepository produkRepository,
-                          PembayaranRepository pembayaranRepository, StokService stokService,
-                          PromoService promoService, PerhitunganService perhitunganService,
-                          ApplicationEventPublisher eventPublisher, Clock clock) {
+                          PembayaranRepository pembayaranRepository, UserRepository userRepository,
+                          StokService stokService, PromoService promoService,
+                          PerhitunganService perhitunganService, ApplicationEventPublisher eventPublisher,
+                          Clock clock) {
         this.pesananRepository = pesananRepository;
         this.detailPesananRepository = detailPesananRepository;
         this.pelangganRepository = pelangganRepository;
         this.produkRepository = produkRepository;
         this.pembayaranRepository = pembayaranRepository;
+        this.userRepository = userRepository;
         this.stokService = stokService;
         this.promoService = promoService;
         this.perhitunganService = perhitunganService;
@@ -307,6 +314,103 @@ public class PesananService {
                 .filter(pesanan -> tanggal == null || cocokTanggal(pesanan, tanggal))
                 .map(this::susunResponse)
                 .toList();
+    }
+
+    /**
+     * Riwayat pesanan untuk kasir: hanya SELESAI dan DIBATALKAN, terbaru di atas, dengan paginasi.
+     * Filter tanggal inklusif (zona WITA) berdasarkan waktuDibuat; q mencari sebagian kode pesanan.
+     */
+    @Transactional(readOnly = true)
+    public RiwayatKasirResponse riwayatKasir(String status, LocalDate dari, LocalDate sampai,
+                                             String q, int page, int size) {
+        List<StatusPesanan> daftarStatus = new ArrayList<>();
+        if (status == null || status.isBlank()) {
+            daftarStatus.add(StatusPesanan.SELESAI);
+            daftarStatus.add(StatusPesanan.DIBATALKAN);
+        } else {
+            StatusPesanan statusPesanan;
+            try {
+                statusPesanan = StatusPesanan.valueOf(status.trim().toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                throw BusinessException.badRequest(AturanBisnis.KODE_STATUS_TIDAK_VALID);
+            }
+            if (statusPesanan == StatusPesanan.MENUNGGU_BAYAR) {
+                throw BusinessException.badRequest(AturanBisnis.KODE_STATUS_TIDAK_VALID);
+            }
+            daftarStatus.add(statusPesanan);
+        }
+        if (dari != null && sampai != null && sampai.isBefore(dari)) {
+            throw BusinessException.badRequest(AturanBisnis.KODE_RENTANG_TANGGAL_TIDAK_VALID);
+        }
+
+        int halaman = Math.max(0, page);
+        int ukuran = (size < 1) ? AturanBisnis.UKURAN_HALAMAN_RIWAYAT_BAWAAN
+                : Math.min(size, AturanBisnis.UKURAN_HALAMAN_RIWAYAT_MAKS);
+        String kataKunci = (q == null) ? "" : q.trim().toLowerCase();
+
+        List<Pesanan> tersaring = pesananRepository.findByStatusInOrderByWaktuDibuatDesc(daftarStatus)
+                .stream()
+                .filter(pesanan -> {
+                    LocalDate tanggalDibuat = pesanan.getWaktuDibuat().toLocalDate();
+                    if (dari != null && tanggalDibuat.isBefore(dari)) {
+                        return false;
+                    }
+                    if (sampai != null && tanggalDibuat.isAfter(sampai)) {
+                        return false;
+                    }
+                    return kataKunci.isEmpty()
+                            || pesanan.getKodePesanan().toLowerCase().contains(kataKunci);
+                })
+                .toList();
+
+        long totalElements = tersaring.size();
+        int totalPages = (int) Math.ceil((double) totalElements / ukuran);
+        int mulai = halaman * ukuran;
+        List<Pesanan> potongan = (mulai >= tersaring.size())
+                ? List.of()
+                : tersaring.subList(mulai, Math.min(mulai + ukuran, tersaring.size()));
+
+        Map<Long, String> namaPelanggan = susunNamaPelanggan(potongan);
+        List<RiwayatKasirItem> content = new ArrayList<>();
+        for (Pesanan pesanan : potongan) {
+            Pembayaran pembayaran = pembayaranRepository.findByPesananId(pesanan.getId()).orElse(null);
+            content.add(new RiwayatKasirItem(
+                    pesanan.getId(),
+                    pesanan.getKodePesanan(),
+                    namaPelanggan.get(pesanan.getPelangganId()),
+                    pesanan.getStatus(),
+                    pesanan.getTotal(),
+                    (pembayaran == null) ? null : pembayaran.getMetode(),
+                    pesanan.getWaktuDibuat(),
+                    (pembayaran == null) ? null : pembayaran.getWaktuBayar()));
+        }
+        return new RiwayatKasirResponse(content, halaman, ukuran, totalElements, totalPages);
+    }
+
+    private Map<Long, String> susunNamaPelanggan(List<Pesanan> pesananList) {
+        Map<Long, String> hasil = new HashMap<>();
+        if (pesananList.isEmpty()) {
+            return hasil;
+        }
+        List<Long> idPelanggan = pesananList.stream()
+                .map(Pesanan::getPelangganId)
+                .distinct()
+                .toList();
+        List<Pelanggan> daftarPelanggan = pelangganRepository.findAllById(idPelanggan);
+        Map<Long, Long> userIdPerPelanggan = new HashMap<>();
+        List<Long> idUser = new ArrayList<>();
+        for (Pelanggan pelanggan : daftarPelanggan) {
+            userIdPerPelanggan.put(pelanggan.getId(), pelanggan.getUserId());
+            idUser.add(pelanggan.getUserId());
+        }
+        for (User user : userRepository.findAllById(idUser)) {
+            for (Map.Entry<Long, Long> entri : userIdPerPelanggan.entrySet()) {
+                if (entri.getValue().equals(user.getId())) {
+                    hasil.put(entri.getKey(), user.getNama());
+                }
+            }
+        }
+        return hasil;
     }
 
     private boolean cocokTanggal(Pesanan pesanan, LocalDate tanggal) {

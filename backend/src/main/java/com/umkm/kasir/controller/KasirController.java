@@ -6,6 +6,7 @@ import com.umkm.kasir.dto.request.BayarRequest;
 import com.umkm.kasir.dto.response.ErrorResponse;
 import com.umkm.kasir.dto.response.PembayaranResponse;
 import com.umkm.kasir.dto.response.PesananResponse;
+import com.umkm.kasir.dto.response.RiwayatKasirResponse;
 import com.umkm.kasir.exception.BusinessException;
 import com.umkm.kasir.model.StatusPesanan;
 import com.umkm.kasir.service.PembayaranService;
@@ -71,6 +72,35 @@ public class KasirController {
             }
         }
         return pesananService.daftarKasir(statusPesanan, tanggal);
+    }
+
+    @GetMapping("/riwayat")
+    @Operation(summary = "Riwayat pesanan selesai dan dibatalkan (Kasir)",
+            description = "status opsional: SELESAI atau DIBATALKAN (kosong = keduanya; MENUNGGU_BAYAR tidak termasuk). "
+                    + "dari/sampai opsional (yyyy-MM-dd, WITA, inklusif) berdasarkan waktuDibuat. "
+                    + "q mencari sebagian kode pesanan tanpa membedakan huruf besar/kecil. "
+                    + "Urut waktuDibuat menurun, size maksimal 100.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Riwayat pesanan dengan paginasi"),
+            @ApiResponse(responseCode = "400", description = "Status atau rentang tanggal tidak valid",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Peran tidak berhak",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public RiwayatKasirResponse riwayat(
+            @Parameter(description = "Status pesanan: SELESAI atau DIBATALKAN (opsional)", example = "SELESAI")
+            @RequestParam(required = false) String status,
+            @Parameter(description = "Tanggal awal format yyyy-MM-dd (WITA), inklusif", example = "2026-12-13")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dari,
+            @Parameter(description = "Tanggal akhir format yyyy-MM-dd (WITA), inklusif", example = "2026-12-19")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate sampai,
+            @Parameter(description = "Cari sebagian kode pesanan", example = "ORD-20261219")
+            @RequestParam(required = false) String q,
+            @Parameter(description = "Nomor halaman mulai 0", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Ukuran halaman (maksimal 100)", example = "20")
+            @RequestParam(defaultValue = "20") int size) {
+        return pesananService.riwayatKasir(status, dari, sampai, q, page, size);
     }
 
     @GetMapping("/pesanan/{kodePesanan}")
