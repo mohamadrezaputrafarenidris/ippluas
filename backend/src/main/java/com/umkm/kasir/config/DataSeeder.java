@@ -81,6 +81,7 @@ public class DataSeeder implements CommandLineRunner {
         buatProduk("TEH-001", "Teh Botol", 5_000L, 150);
         buatProduk("NASI-001", "Nasi Goreng", 20_000L, 50);
         buatProduk("ESKOPI-001", "Es Kopi Susu", 18_000L, 80);
+        buatProduk("MIE-001", "Mie Goreng", 18_000L, 50);
 
         LocalDate hariIni = LocalDate.now(clock);
         buatPromo("HEMAT10", 10, 50_000L, 100, hariIni.minusDays(30), hariIni.plusDays(365));
