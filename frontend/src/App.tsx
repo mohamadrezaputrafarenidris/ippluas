@@ -17,6 +17,7 @@ import RiwayatPage from "@/pages/pelanggan/RiwayatPage"
 import DashboardKasir from "@/pages/kasir/DashboardKasir"
 import PesananMasukPage from "@/pages/kasir/PesananMasukPage"
 import DetailPesananKasirPage from "@/pages/kasir/DetailPesananKasirPage"
+import RiwayatKasirPage from "@/pages/kasir/RiwayatKasirPage"
 import DashboardPemilik from "@/pages/pemilik/DashboardPemilik"
 import ProdukPage from "@/pages/pemilik/ProdukPage"
 import PromoPage from "@/pages/pemilik/PromoPage"
@@ -67,6 +68,7 @@ export default function App() {
                   <Route path="/kasir" element={<DashboardKasir />} />
                   <Route path="/kasir/pesanan" element={<PesananMasukPage />} />
                   <Route path="/kasir/pesanan/:kodePesanan" element={<DetailPesananKasirPage />} />
+                  <Route path="/kasir/riwayat" element={<RiwayatKasirPage />} />
                 </Route>
               </Route>
 

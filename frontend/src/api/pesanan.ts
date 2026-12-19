@@ -5,6 +5,7 @@ import type {
   Pembayaran,
   Pesanan,
   Pratinjau,
+  RiwayatKasirResponse,
   StatusPesanan,
   Struk,
 } from "@/types"
@@ -36,6 +37,20 @@ export async function batalkanPesananPelanggan(id: number) {
 
 export async function ambilStruk(id: number) {
   const { data } = await client.get<Struk>(`/api/pesanan/${id}/struk`)
+  return data
+}
+
+export interface ParamsRiwayatKasir {
+  status?: "SELESAI" | "DIBATALKAN"
+  dari?: string
+  sampai?: string
+  q?: string
+  page?: number
+  size?: number
+}
+
+export async function ambilRiwayatKasir(params: ParamsRiwayatKasir) {
+  const { data } = await client.get<RiwayatKasirResponse>("/api/kasir/riwayat", { params })
   return data
 }
 
