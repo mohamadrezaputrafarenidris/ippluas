@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CheckCircle2, Minus, Plus, Search } from "lucide-react"
+import { CheckCircle2, Plus, Search } from "lucide-react"
 import { toast } from "sonner"
 import { daftarProduk } from "@/api/produk"
 import { buatPesanan, pratinjauPesanan } from "@/api/pesanan"
@@ -12,12 +12,11 @@ import { useDebounce } from "@/hooks/useDebounce"
 import { useJudulHalaman } from "@/hooks/useDokumenTitle"
 import { FotoProduk } from "@/components/common/FotoProduk"
 import { PanelPesanan } from "@/components/pelanggan/PanelPesanan"
-import { PageHeader } from "@/components/common/PageHeader"
 import { EmptyState, ErrorState } from "@/components/common/State"
 import { HitungMundur } from "@/components/common/HitungMundur"
 import { BarisBiaya } from "@/components/common/DataView"
+import { Stepper } from "@/components/common/Stepper"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -28,13 +27,10 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "cn"
 import type { ItemPesananRequest, Pesanan, Produk } from "@/types"
-
-type Urutan = "nama-asc" | "nama-desc" | "harga-asc" | "harga-desc"
 
 const MAKS_BARIS = 10
 const MAKS_JUMLAH = 10
@@ -45,45 +41,21 @@ export default function BuatPesananPage() {
   const queryClient = useQueryClient()
   const keranjang = useKeranjang()
 
-  // ---- Filter katalog (kolom kiri) ----
+  // ---- Pencarian katalog (kolom kiri) ----
   const [cari, setCari] = useState("")
   const cariDebounced = useDebounce(cari, 350)
-  const [hanyaTersedia, setHanyaTersedia] = useState(false)
-  const [hargaMin, setHargaMin] = useState("")
-  const [hargaMax, setHargaMax] = useState("")
-  const [urutan, setUrutan] = useState<Urutan>("nama-asc")
 
   const query = useQuery({
     queryKey: ["produk", cariDebounced],
     queryFn: () => daftarProduk(cariDebounced),
   })
 
-  const daftar = useMemo(() => {
-    const min = hargaMin.trim() === "" ? null : Number(hargaMin)
-    const max = hargaMax.trim() === "" ? null : Number(hargaMax)
-    const hasil = (query.data ?? []).filter((produk) => {
-      if (hanyaTersedia && produk.stok <= 0) return false
-      if (min !== null && Number.isFinite(min) && produk.harga < min) return false
-      if (max !== null && Number.isFinite(max) && produk.harga > max) return false
-      return true
-    })
-    return [...hasil].sort((a, b) => {
-      if (urutan === "nama-asc") return a.nama.localeCompare(b.nama, "id")
-      if (urutan === "nama-desc") return b.nama.localeCompare(a.nama, "id")
-      if (urutan === "harga-asc") return a.harga - b.harga
-      return b.harga - a.harga
-    })
-  }, [query.data, hanyaTersedia, hargaMin, hargaMax, urutan])
+  const daftar = useMemo(
+    () => [...(query.data ?? [])].sort((a, b) => a.nama.localeCompare(b.nama, "id")),
+    [query.data]
+  )
 
-  const adaFilter = cari.trim() !== "" || hanyaTersedia || hargaMin.trim() !== "" || hargaMax.trim() !== ""
-
-  const resetFilter = () => {
-    setCari("")
-    setHanyaTersedia(false)
-    setHargaMin("")
-    setHargaMax("")
-    setUrutan("nama-asc")
-  }
+  const adaPencarian = cari.trim() !== ""
 
   // ---- State pesanan & perhitungan otomatis ----
   const [inputPromo, setInputPromo] = useState("")
@@ -204,6 +176,14 @@ export default function BuatPesananPage() {
     keranjang.aturKodePromo("")
   }
 
+  const resetPesanan = () => {
+    keranjang.kosongkan()
+    keranjang.aturKodePromo("")
+    setInputPromo("")
+    promoPernahBerhasil.current = null
+    setGalatBuat(null)
+  }
+
   const buatItem = (produk: Produk) => {
     const galat = keranjang.tambah(produk, 1)
     if (galat) toast.error(galat)
@@ -231,6 +211,7 @@ export default function BuatPesananPage() {
     totalUnit: keranjang.totalUnit,
     onUbahJumlah: ubahJumlah,
     onHapus: hapusItem,
+    onReset: resetPesanan,
     inputPromo,
     onInputPromoChange: setInputPromo,
     onTerapkanPromo: terapkanPromo,
@@ -249,104 +230,38 @@ export default function BuatPesananPage() {
   }
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-6">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-6">
       <div className={cn(adaItem && "pb-24 lg:pb-0")}>
-        <PageHeader
-          judul="Buat Pesanan"
-          deskripsi="Pilih menu lalu atur jumlahnya. Total dihitung otomatis oleh server."
-        />
-
-        <Card className="mb-4">
-          <CardContent className="flex flex-wrap items-end gap-2 p-3">
-            <div className="flex min-w-[150px] flex-1 flex-col gap-1">
-              <Label htmlFor="cari" className="text-xs">
-                Cari nama atau kode
-              </Label>
-              <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="cari"
-                  value={cari}
-                  onChange={(e) => setCari(e.target.value)}
-                  placeholder="Contoh: Kopi atau KOPI-001"
-                  className="pl-9"
-                />
-              </div>
-            </div>
-            <div className="flex w-20 flex-col gap-1">
-              <Label htmlFor="harga-min" className="text-xs">
-                Harga min
-              </Label>
+        <div className="mb-5 rounded-xl border border-border bg-card p-5 shadow-soft">
+          <h1 className="font-heading text-[26px] leading-tight font-semibold">Buat Pesanan</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pilih menu lalu atur jumlahnya. Total dihitung otomatis oleh server.
+          </p>
+          <div className="mt-4 flex flex-col gap-1.5">
+            <Label htmlFor="cari">Cari nama atau kode</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                id="harga-min"
-                type="number"
-                min={0}
-                inputMode="numeric"
-                value={hargaMin}
-                onChange={(e) => setHargaMin(e.target.value)}
-                placeholder="0"
+                id="cari"
+                value={cari}
+                onChange={(e) => setCari(e.target.value)}
+                placeholder="Contoh: Kopi atau KOPI-001"
+                className="pl-9"
               />
             </div>
-            <div className="flex w-20 flex-col gap-1">
-              <Label htmlFor="harga-max" className="text-xs">
-                Harga maks
-              </Label>
-              <Input
-                id="harga-max"
-                type="number"
-                min={0}
-                inputMode="numeric"
-                value={hargaMax}
-                onChange={(e) => setHargaMax(e.target.value)}
-                placeholder="Tanpa"
-              />
-            </div>
-            <div className="flex w-32 flex-col gap-1">
-              <Label htmlFor="urutkan" className="text-xs">
-                Urutkan
-              </Label>
-              <Select value={urutan} onValueChange={(v) => setUrutan(v as Urutan)}>
-                <SelectTrigger id="urutkan" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="nama-asc">Nama A-Z</SelectItem>
-                  <SelectItem value="nama-desc">Nama Z-A</SelectItem>
-                  <SelectItem value="harga-asc">Harga terendah</SelectItem>
-                  <SelectItem value="harga-desc">Harga tertinggi</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex h-10 items-center gap-2">
-              <input
-                id="hanya-tersedia"
-                type="checkbox"
-                className="size-4 rounded border-input accent-primary"
-                checked={hanyaTersedia}
-                onChange={(e) => setHanyaTersedia(e.target.checked)}
-              />
-              <Label htmlFor="hanya-tersedia" className="cursor-pointer font-normal">
-                Hanya yang tersedia
-              </Label>
-            </div>
-            {adaFilter ? (
-              <Button variant="ghost" size="sm" className="h-10" onClick={resetFilter}>
-                Reset Filter
-              </Button>
-            ) : null}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {query.isLoading ? (
           <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="overflow-hidden rounded-lg border border-border bg-card">
-                <Skeleton className="aspect-[4/3] w-full rounded-none" />
-                <div className="flex flex-col gap-2 p-3">
+              <div key={i} className="rounded-xl border border-border bg-card p-3.5 shadow-soft">
+                <Skeleton className="aspect-[5/3] w-full rounded-lg" />
+                <div className="flex flex-col gap-2 pt-3">
                   <Skeleton className="h-4 w-2/3" />
                   <Skeleton className="h-3 w-1/3" />
                   <Skeleton className="h-5 w-1/2" />
-                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-9 w-full" />
                 </div>
               </div>
             ))}
@@ -355,11 +270,11 @@ export default function BuatPesananPage() {
           <ErrorState pesan={pesanError(query.error)} onCobaLagi={() => query.refetch()} />
         ) : daftar.length === 0 ? (
           <EmptyState
-            pesan={adaFilter ? "Produk tidak ditemukan." : "Belum ada produk."}
+            pesan={adaPencarian ? "Produk tidak ditemukan." : "Belum ada produk."}
             aksi={
-              adaFilter ? (
-                <Button variant="outline" size="sm" onClick={resetFilter}>
-                  Reset Filter
+              adaPencarian ? (
+                <Button variant="outline" size="sm" onClick={() => setCari("")}>
+                  Hapus Pencarian
                 </Button>
               ) : undefined
             }
@@ -373,84 +288,73 @@ export default function BuatPesananPage() {
               const barisPenuh = !item && keranjang.jumlahBaris >= MAKS_BARIS
               const habis = produk.stok <= 0
               return (
-                <Card key={produk.id} className="gap-0 overflow-hidden pt-0">
-                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-border">
+                <div
+                  key={produk.id}
+                  className="flex h-full flex-col rounded-xl border border-border bg-card p-3.5 shadow-soft transition-colors duration-150 hover:shadow-hover"
+                >
+                  <div className="relative aspect-[5/3] w-full overflow-hidden rounded-lg bg-surface-muted">
                     <FotoProduk
                       fotoUrl={produk.fotoUrl}
                       alt={produk.nama}
                       className="size-full"
+                      width={600}
+                      height={360}
                     />
-                  </div>
-                  <CardContent className="flex flex-1 flex-col gap-2 p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-sm font-semibold">{produk.nama}</h2>
-                      <span className="shrink-0 text-xs text-muted-foreground">{produk.kode}</span>
-                    </div>
-                    <div className="tabular text-base font-semibold">{formatRupiah(produk.harga)}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {habis ? "Stok habis" : `Stok ${produk.stok}`}
-                    </div>
-                    <div className="mt-auto pt-1">
-                      {habis ? (
-                        <Button className="h-11 w-full" disabled>
-                          Stok habis
-                        </Button>
-                      ) : item ? (
-                        <div className="flex w-full items-center justify-between rounded-md border border-input bg-card">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-11 rounded-r-none"
-                            aria-label={`Kurangi jumlah ${produk.nama}`}
-                            disabled={jumlah <= 1}
-                            onClick={() => ubahJumlah(produk.id, jumlah - 1)}
-                          >
-                            <Minus className="size-4" />
-                          </Button>
-                          <span
-                            className="tabular flex h-11 flex-1 items-center justify-center border-x border-input text-sm font-medium"
-                            aria-label={`Jumlah ${produk.nama}`}
-                          >
-                            {jumlah}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-11 rounded-l-none"
-                            aria-label={`Tambah jumlah ${produk.nama}`}
-                            disabled={jumlah >= maks}
-                            onClick={() => ubahJumlah(produk.id, jumlah + 1)}
-                          >
-                            <Plus className="size-4" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <Button
-                          className="h-11 w-full"
-                          disabled={barisPenuh}
-                          onClick={() => buatItem(produk)}
-                        >
-                          {barisPenuh ? "Maksimal 10 produk" : "Tambah"}
-                        </Button>
+                    <span
+                      className={cn(
+                        "absolute top-2 right-2 rounded-md px-2 py-0.5 text-[11px] font-semibold shadow-sm",
+                        habis ? "bg-destructive-soft text-destructive" : "bg-white/90 text-foreground"
                       )}
+                    >
+                      {habis ? "Habis" : `Stok: ${produk.stok}`}
+                    </span>
+                  </div>
+                  <div className="pt-3">
+                    <h2 className="truncate text-[15px] leading-snug font-semibold">{produk.nama}</h2>
+                    <div className="text-xs text-muted-foreground">{produk.kode}</div>
+                  </div>
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                    <div className="tabular text-base font-bold text-primary">
+                      {formatRupiah(produk.harga)}
                     </div>
-                  </CardContent>
-                </Card>
+                    {habis ? (
+                      <Button size="sm" disabled>
+                        Stok habis
+                      </Button>
+                    ) : item ? (
+                      <Stepper
+                        nama={produk.nama}
+                        jumlah={jumlah}
+                        maks={maks}
+                        onKurang={() => ubahJumlah(produk.id, jumlah - 1)}
+                        onTambah={() => ubahJumlah(produk.id, jumlah + 1)}
+                      />
+                    ) : (
+                      <Button
+                        size="sm"
+                        className="h-9"
+                        disabled={barisPenuh}
+                        onClick={() => buatItem(produk)}
+                      >
+                        <Plus className="size-3.5" />
+                        {barisPenuh ? "Maksimal 10" : "Tambah"}
+                      </Button>
+                    )}
+                  </div>
+                </div>
               )
             })}
           </div>
         )}
       </div>
 
-      <aside className="hidden lg:sticky lg:top-20 lg:block lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto">
+      <aside className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto">
         <PanelPesanan {...propPanel} />
       </aside>
 
       {adaItem ? (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card lg:hidden">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
               <div className="text-xs text-muted-foreground">{keranjang.totalUnit} item</div>
               <div className="tabular truncate text-base font-semibold">
@@ -465,7 +369,7 @@ export default function BuatPesananPage() {
       ) : null}
 
       <Sheet open={sheetBuka} onOpenChange={setSheetBuka}>
-        <SheetContent side="bottom" className="max-h-[88svh] overflow-y-auto p-0">
+        <SheetContent side="bottom" className="max-h-[88svh] overflow-y-auto rounded-t-xl p-0">
           <SheetHeader className="px-4 pt-4 pb-0">
             <SheetTitle className="sr-only">Pesanan Anda</SheetTitle>
           </SheetHeader>
@@ -520,9 +424,9 @@ export default function BuatPesananPage() {
                   Tunjukkan kode pesanan ini ke kasir untuk membayar.
                 </DialogDescription>
               </DialogHeader>
-              <div className="rounded-md border border-border bg-muted px-4 py-3 text-center">
+              <div className="rounded-lg border border-border bg-surface-muted px-4 py-3 text-center">
                 <div className="text-xs text-muted-foreground">Kode Pesanan</div>
-                <div className="tabular text-lg font-semibold tracking-wide">
+                <div className="tabular font-heading text-lg font-semibold tracking-wide">
                   {selesai.kodePesanan}
                 </div>
               </div>

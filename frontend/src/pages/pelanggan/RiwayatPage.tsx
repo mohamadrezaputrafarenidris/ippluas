@@ -19,12 +19,13 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { Pesanan, StatusPesanan } from "@/types"
 
 type FilterStatus = "SEMUA" | StatusPesanan
@@ -73,23 +74,15 @@ export default function RiwayatPage() {
     <div>
       <PageHeader judul="Riwayat Pesanan" deskripsi="Semua pesanan yang pernah Anda buat." />
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1.5 sm:w-56">
-          <label htmlFor="filter-status" className="text-xs font-medium text-muted-foreground">
-            Filter status
-          </label>
-          <Select value={filter} onValueChange={(v) => setFilter(v as FilterStatus)}>
-            <SelectTrigger id="filter-status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="SEMUA">Semua</SelectItem>
-              <SelectItem value="MENUNGGU_BAYAR">Menunggu Bayar</SelectItem>
-              <SelectItem value="SELESAI">Selesai</SelectItem>
-              <SelectItem value="DIBATALKAN">Dibatalkan</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as FilterStatus)}>
+          <TabsList>
+            <TabsTrigger value="SEMUA">Semua</TabsTrigger>
+            <TabsTrigger value="MENUNGGU_BAYAR">Menunggu Bayar</TabsTrigger>
+            <TabsTrigger value="SELESAI">Selesai</TabsTrigger>
+            <TabsTrigger value="DIBATALKAN">Dibatalkan</TabsTrigger>
+          </TabsList>
+        </Tabs>
         <Button asChild>
           <Link to="/pelanggan/pesan">Pesan Lagi</Link>
         </Button>
@@ -115,52 +108,57 @@ export default function RiwayatPage() {
           }
         />
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Kode Pesanan</TableHead>
                   <TableHead>Waktu Dibuat</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead>Total</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {daftar.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell>
-                      <div className="font-medium">{p.kodePesanan}</div>
+                      <div className="font-semibold text-primary">{p.kodePesanan}</div>
                       {p.status === "MENUNGGU_BAYAR" ? (
-                        <HitungMundur batasBayar={p.waktuBatasBayar} waktuServer={p.waktuServer} />
+                        <div className="mt-1 flex justify-center">
+                          <HitungMundur
+                            batasBayar={p.waktuBatasBayar}
+                            waktuServer={p.waktuServer}
+                            className="inline-flex rounded-full bg-status-menunggu-bg px-2 py-0.5 text-status-menunggu"
+                          />
+                        </div>
                       ) : null}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="text-muted-foreground">
                       {formatTanggalWaktu(p.waktuDibuat)} WITA
                     </TableCell>
-                    <TableCell className="tabular text-right font-medium">
-                      {formatRupiah(p.total)}
-                    </TableCell>
+                    <TableCell className="tabular font-semibold">{formatRupiah(p.total)}</TableCell>
                     <TableCell>
                       <StatusBadge status={p.status} />
                     </TableCell>
                     <TableCell>
-                      <div className="flex justify-end gap-1">
-                        <Button variant="outline" size="sm" onClick={() => setDetail(p)}>
+                      <div className="flex items-center justify-center gap-2">
+                        <Button variant="outline" size="sm" className="h-9 w-28" onClick={() => setDetail(p)}>
                           <Eye className="size-3.5" />
                           Detail
                         </Button>
-                        {p.status === "MENUNGGU_BAYAR" ? (
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => setBatalDipesan(p)}
-                          >
-                            <XCircle className="size-3.5" />
-                            Batalkan
-                          </Button>
-                        ) : null}
+                        <Button
+                          variant={p.status === "MENUNGGU_BAYAR" ? "destructive" : "outline"}
+                          size="sm"
+                          className="h-9 w-28"
+                          disabled={p.status !== "MENUNGGU_BAYAR"}
+                          title={p.status !== "MENUNGGU_BAYAR" ? "Pesanan tidak dapat dibatalkan" : undefined}
+                          onClick={() => setBatalDipesan(p)}
+                        >
+                          <XCircle className="size-3.5" />
+                          Batalkan
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -176,7 +174,7 @@ export default function RiwayatPage() {
           {detail ? (
             <>
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-base">
+                <DialogTitle className="flex flex-wrap items-center gap-2">
                   {detail.kodePesanan}
                   <StatusBadge status={detail.status} />
                 </DialogTitle>
@@ -186,7 +184,7 @@ export default function RiwayatPage() {
               </DialogHeader>
 
               {detail.status === "MENUNGGU_BAYAR" ? (
-                <div className="flex items-center justify-between rounded-md border border-status-menunggu-border bg-status-menunggu-bg px-3 py-2 text-sm text-status-menunggu">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-status-menunggu-border bg-status-menunggu-bg px-3 py-2 text-sm text-status-menunggu">
                   <span>Batas bayar {formatTanggalWaktu(detail.waktuBatasBayar)} WITA</span>
                   <HitungMundur
                     batasBayar={detail.waktuBatasBayar}
@@ -196,26 +194,26 @@ export default function RiwayatPage() {
                 </div>
               ) : null}
 
-              <div className="overflow-hidden rounded-md border border-border">
+              <div className="overflow-hidden rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Produk</TableHead>
-                      <TableHead className="text-right">Harga</TableHead>
-                      <TableHead className="text-right">Jumlah</TableHead>
-                      <TableHead className="text-right">Subtotal</TableHead>
+                      <TableHead>Harga</TableHead>
+                      <TableHead>Jumlah</TableHead>
+                      <TableHead>Subtotal</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {detail.items.map((item) => (
                       <TableRow key={item.produkId}>
                         <TableCell>
-                          <div className="font-medium">{item.namaProduk ?? "-"}</div>
+                          <div className="font-semibold">{item.namaProduk ?? "-"}</div>
                           <div className="text-xs text-muted-foreground">{item.kodeProduk ?? "-"}</div>
                         </TableCell>
-                        <TableCell className="tabular text-right">{formatRupiah(item.hargaSatuan)}</TableCell>
-                        <TableCell className="tabular text-right">{item.jumlah}</TableCell>
-                        <TableCell className="tabular text-right">{formatRupiah(item.subtotalBaris)}</TableCell>
+                        <TableCell className="tabular">{formatRupiah(item.hargaSatuan)}</TableCell>
+                        <TableCell className="tabular">{item.jumlah}</TableCell>
+                        <TableCell className="tabular">{formatRupiah(item.subtotalBaris)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -227,9 +225,7 @@ export default function RiwayatPage() {
                 <BarisBiaya
                   label="Diskon"
                   keterangan={detail.kodePromo ? detail.kodePromo : undefined}
-                  nilai={
-                    detail.diskon > 0 ? `-${formatRupiah(detail.diskon)}` : formatRupiah(0)
-                  }
+                  nilai={detail.diskon > 0 ? `-${formatRupiah(detail.diskon)}` : formatRupiah(0)}
                 />
                 <BarisBiaya label="Pajak" keterangan="10%" nilai={formatRupiah(detail.pajak)} />
                 <Separator className="my-2" />
@@ -237,8 +233,8 @@ export default function RiwayatPage() {
               </div>
 
               {detail.pembayaran ? (
-                <div className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-                  <div className="mb-1 font-medium">Pembayaran</div>
+                <div className="rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm">
+                  <div className="mb-1 font-semibold">Pembayaran</div>
                   <BarisBiaya label="Metode" nilai={detail.pembayaran.metode} />
                   <BarisBiaya
                     label="Nominal diterima"
@@ -252,14 +248,17 @@ export default function RiwayatPage() {
                 </div>
               ) : null}
 
-              <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setDetail(null)}>
+                  Tutup
+                </Button>
                 {detail.status === "MENUNGGU_BAYAR" ? (
                   <Button variant="destructive" onClick={() => setBatalDipesan(detail)}>
                     <XCircle className="size-4" />
                     Batalkan Pesanan
                   </Button>
                 ) : null}
-              </div>
+              </DialogFooter>
             </>
           ) : null}
         </DialogContent>

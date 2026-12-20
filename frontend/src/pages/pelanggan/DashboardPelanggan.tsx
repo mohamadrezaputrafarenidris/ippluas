@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowRight, Clock, Receipt } from "lucide-react"
+import { ArrowRight, Clock, Receipt, ShoppingBag } from "lucide-react"
 import { daftarPesananSaya } from "@/api/pesanan"
 import { useAuth } from "@/context/AuthContext"
 import { pesanError } from "@/lib/error"
@@ -10,7 +10,7 @@ import { StatusBadge } from "@/components/common/StatusBadge"
 import { EmptyState, ErrorState } from "@/components/common/State"
 import { HitungMundur } from "@/components/common/HitungMundur"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useJudulHalaman } from "@/hooks/useDokumenTitle"
 
@@ -35,44 +35,55 @@ export default function DashboardPelanggan() {
         judul={`Halo, ${sesi?.nama ?? ""}`}
         deskripsi="Ringkasan akun dan pesanan Anda."
         aksi={
-          <Button asChild>
-            <Link to="/pelanggan/pesan">Pesan Sekarang</Link>
+          <Button asChild className="h-11">
+            <Link to="/pelanggan/pesan">
+              <ShoppingBag className="size-4" />
+              Pesan Sekarang
+            </Link>
           </Button>
         }
       />
 
       {pesanan.isLoading ? (
-        <div className="grid grid-cols-2 gap-4">
-          <Skeleton className="h-24 w-full rounded-lg" />
-          <Skeleton className="h-24 w-full rounded-lg" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Skeleton className="h-28 w-full rounded-xl" />
+          <Skeleton className="h-28 w-full rounded-xl" />
         </div>
       ) : pesanan.isError ? (
         <ErrorState pesan={pesanError(pesanan.error)} onCobaLagi={() => pesanan.refetch()} />
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <CardTitle className="text-muted-foreground">Menunggu Pembayaran</CardTitle>
-              <Clock className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="tabular text-2xl font-semibold">{menunggu.length}</div>
-              <p className="mt-1 text-xs text-muted-foreground">Bayar di kasir sebelum 30 menit.</p>
+            <CardContent className="flex items-start gap-3">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <Clock className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="text-[13px] font-medium text-muted-foreground">Menunggu Pembayaran</div>
+                <div className="font-heading tabular text-[26px] leading-tight font-bold text-primary">
+                  {menunggu.length}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">Bayar di kasir sebelum 30 menit.</p>
+              </div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <CardTitle className="text-muted-foreground">Total Pesanan</CardTitle>
-              <Receipt className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="tabular text-2xl font-semibold">{daftar.length}</div>
-              <Link
-                to="/pelanggan/riwayat"
-                className="mt-1 inline-block text-xs font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Lihat riwayat
-              </Link>
+            <CardContent className="flex items-start gap-3">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <Receipt className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="text-[13px] font-medium text-muted-foreground">Total Pesanan</div>
+                <div className="font-heading tabular text-[26px] leading-tight font-bold text-primary">
+                  {daftar.length}
+                </div>
+                <Link
+                  to="/pelanggan/riwayat"
+                  className="mt-1 inline-block text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Lihat riwayat
+                </Link>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -84,7 +95,7 @@ export default function DashboardPelanggan() {
             <h2>Menunggu Pembayaran</h2>
           </div>
           {pesanan.isLoading ? (
-            <Skeleton className="h-28 w-full rounded-lg" />
+            <Skeleton className="h-28 w-full rounded-xl" />
           ) : pesanan.isError ? (
             <ErrorState pesan={pesanError(pesanan.error)} onCobaLagi={() => pesanan.refetch()} />
           ) : menunggu.length === 0 ? (
@@ -97,19 +108,26 @@ export default function DashboardPelanggan() {
               }
             />
           ) : (
-            <div className="flex flex-col gap-3">
-              {menunggu.map((p) => (
-                <Card key={p.id}>
-                  <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Card className="overflow-hidden">
+              <CardContent className="flex flex-col divide-y divide-border p-0">
+                {menunggu.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
                     <div className="flex flex-col gap-1">
-                      <span className="font-medium">{p.kodePesanan}</span>
+                      <span className="font-semibold text-primary">{p.kodePesanan}</span>
                       <span className="tabular text-sm font-semibold">{formatRupiah(p.total)}</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <span className="text-xs text-muted-foreground">
                         Batas bayar {formatJamWita(p.waktuBatasBayar)} WITA
                       </span>
-                      <HitungMundur batasBayar={p.waktuBatasBayar} waktuServer={p.waktuServer} />
+                      <HitungMundur
+                        batasBayar={p.waktuBatasBayar}
+                        waktuServer={p.waktuServer}
+                        className="rounded-full bg-status-menunggu-bg px-2.5 py-1 text-status-menunggu"
+                      />
                       <Button variant="outline" size="sm" asChild>
                         <Link to="/pelanggan/riwayat" state={{ detailId: p.id }}>
                           Detail
@@ -117,10 +135,10 @@ export default function DashboardPelanggan() {
                         </Link>
                       </Button>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
           )}
         </section>
 
@@ -129,13 +147,13 @@ export default function DashboardPelanggan() {
             <h2>Pesanan Terbaru</h2>
             <Link
               to="/pelanggan/riwayat"
-              className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+              className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
             >
               Lihat Semua
             </Link>
           </div>
           {pesanan.isLoading ? (
-            <Skeleton className="h-40 w-full rounded-lg" />
+            <Skeleton className="h-40 w-full rounded-xl" />
           ) : pesanan.isError ? (
             <ErrorState pesan={pesanError(pesanan.error)} onCobaLagi={() => pesanan.refetch()} />
           ) : terbaru.length === 0 ? (
@@ -148,18 +166,18 @@ export default function DashboardPelanggan() {
               }
             />
           ) : (
-            <Card>
+            <Card className="overflow-hidden">
               <CardContent className="flex flex-col divide-y divide-border p-0">
                 {terbaru.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div key={p.id} className="flex items-center justify-between gap-3 px-5 py-4">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium">{p.kodePesanan}</div>
+                      <div className="truncate font-semibold text-primary">{p.kodePesanan}</div>
                       <div className="text-xs text-muted-foreground">
                         {formatTanggalWaktu(p.waktuDibuat)} WITA
                       </div>
                     </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <span className="tabular text-sm font-medium">{formatRupiah(p.total)}</span>
+                    <div className="flex flex-col items-end gap-1.5">
+                      <span className="tabular text-sm font-semibold">{formatRupiah(p.total)}</span>
                       <StatusBadge status={p.status} />
                     </div>
                   </div>
