@@ -1,18 +1,17 @@
 import { Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowRight, CheckCircle2, Clock } from "lucide-react"
+import { ArrowRight, CheckCircle2, Clock, ReceiptText } from "lucide-react"
 import { ambilProfil } from "@/api/auth"
 import { daftarPesananKasir } from "@/api/pesanan"
 import { pesanError } from "@/lib/error"
-import { formatJamWita, formatRupiah, formatTanggal } from "@/lib/format"
-import { tanggalWitaDariServer } from "@/lib/format"
+import { formatJamWita, formatRupiah, formatTanggal, tanggalWitaDariServer } from "@/lib/format"
 import { useJudulHalaman } from "@/hooks/useDokumenTitle"
 import { PageHeader } from "@/components/common/PageHeader"
 import { EmptyState, ErrorState } from "@/components/common/State"
 import { KartuSkeleton } from "@/components/common/DataView"
 import { PenandaWaktu } from "@/components/common/PenandaWaktu"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export default function DashboardKasir() {
@@ -44,8 +43,11 @@ export default function DashboardKasir() {
         judul="Dashboard Kasir"
         deskripsi="Pantau pesanan masuk dan pembayaran hari ini."
         aksi={
-          <Button asChild>
-            <Link to="/kasir/pesanan">Pesanan Masuk</Link>
+          <Button asChild className="h-11">
+            <Link to="/kasir/pesanan">
+              <ReceiptText className="size-4" />
+              Pesanan Masuk
+            </Link>
           </Button>
         }
       />
@@ -63,27 +65,33 @@ export default function DashboardKasir() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <CardTitle className="text-muted-foreground">Pesanan Menunggu Pembayaran</CardTitle>
-              <Clock className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="tabular text-2xl font-semibold">{daftarMenunggu.length}</div>
-              <p className="mt-1 text-xs text-muted-foreground">Perlu diproses di kasir.</p>
+            <CardContent className="flex items-start gap-3">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <Clock className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="text-[13px] font-medium text-muted-foreground">Pesanan Menunggu Pembayaran</div>
+                <div className="font-heading tabular text-[26px] leading-tight font-bold text-primary">
+                  {daftarMenunggu.length}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">Perlu diproses di kasir.</p>
+              </div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <CardTitle className="text-muted-foreground">Pesanan Selesai Hari Ini</CardTitle>
-              <CheckCircle2 className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="tabular text-2xl font-semibold">
-                {selesaiHariIni.isLoading || !tanggalHariIni ? "-" : (selesaiHariIni.data?.length ?? 0)}
+            <CardContent className="flex items-start gap-3">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <CheckCircle2 className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="text-[13px] font-medium text-muted-foreground">Pesanan Selesai Hari Ini</div>
+                <div className="font-heading tabular text-[26px] leading-tight font-bold text-primary">
+                  {selesaiHariIni.isLoading || !tanggalHariIni ? "-" : (selesaiHariIni.data?.length ?? 0)}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {tanggalHariIni ? `Tanggal ${formatTanggal(tanggalHariIni)} WITA` : "Memuat tanggal server..."}
+                </p>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {tanggalHariIni ? `Tanggal ${formatTanggal(tanggalHariIni)} WITA` : "Memuat tanggal server..."}
-              </p>
             </CardContent>
           </Card>
         </div>
@@ -94,14 +102,14 @@ export default function DashboardKasir() {
           <h2>Pesanan Menunggu Pembayaran</h2>
           <Link
             to="/kasir/pesanan"
-            className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
           >
             Lihat Semua
             <ArrowRight className="size-3.5" />
           </Link>
         </div>
         {menunggu.isLoading ? (
-          <Skeleton className="h-36 w-full rounded-lg" />
+          <Skeleton className="h-36 w-full rounded-xl" />
         ) : menunggu.isError ? (
           <ErrorState pesan={pesanError(menunggu.error)} onCobaLagi={() => menunggu.refetch()} />
         ) : daftarMenunggu.length === 0 ? (
@@ -114,16 +122,16 @@ export default function DashboardKasir() {
             }
           />
         ) : (
-          <Card>
+          <Card className="overflow-hidden">
             <CardContent className="flex flex-col divide-y divide-border p-0">
               {daftarMenunggu.slice(0, 5).map((p) => (
                 <Link
                   key={p.id}
                   to={`/kasir/pesanan/${encodeURIComponent(p.kodePesanan)}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted"
+                  className="flex items-center justify-between gap-3 px-5 py-4 transition-colors duration-150 hover:bg-surface-muted/50"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">{p.kodePesanan}</div>
+                    <div className="truncate font-semibold text-primary">{p.kodePesanan}</div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <span>Masuk {formatJamWita(p.waktuDibuat)} WITA</span>
                       <PenandaWaktu batasBayar={p.waktuBatasBayar} waktuServer={p.waktuServer} />

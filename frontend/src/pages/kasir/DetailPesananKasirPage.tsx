@@ -107,7 +107,7 @@ export default function DetailPesananKasirPage() {
     return (
       <div>
         <PageHeader judul="Detail Pesanan" />
-        <Skeleton className="h-72 w-full rounded-lg" />
+        <Skeleton className="h-72 w-full rounded-xl" />
       </div>
     )
   }
@@ -135,7 +135,7 @@ export default function DetailPesananKasirPage() {
         deskripsi={`Dibuat ${formatTanggalWaktu(pesanan.waktuDibuat)} WITA`}
         aksi={
           <>
-            <StatusBadge status={pesanan.status} className="h-6 px-2.5 text-sm" />
+            <StatusBadge status={pesanan.status} className="h-6 text-sm" />
             <Button variant="outline" asChild>
               <Link to="/kasir/pesanan">
                 <ArrowLeft className="size-4" />
@@ -147,7 +147,7 @@ export default function DetailPesananKasirPage() {
       />
 
       {bisaBayar ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-status-menunggu-border bg-status-menunggu-bg px-3 py-2.5 text-sm text-status-menunggu">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-status-menunggu-border bg-status-menunggu-bg px-3 py-2.5 text-sm text-status-menunggu">
           <span>Batas bayar {formatTanggalWaktu(pesanan.waktuBatasBayar)} WITA</span>
           <PenandaWaktu
             batasBayar={pesanan.waktuBatasBayar}
@@ -158,7 +158,7 @@ export default function DetailPesananKasirPage() {
       ) : null}
 
       {hasilBayar ? (
-        <div className="mb-4 flex flex-col gap-2 rounded-md border border-status-selesai-border bg-status-selesai-bg px-3 py-2.5 text-sm text-status-selesai sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-4 flex flex-col gap-2 rounded-lg border border-status-selesai-border bg-status-selesai-bg px-3 py-2.5 text-sm text-status-selesai sm:flex-row sm:items-center sm:justify-between">
           <span className="inline-flex items-center gap-2 font-medium">
             <CheckCircle2 className="size-4" />
             Pembayaran berhasil ({hasilBayar.metode}). Kembalian resmi{" "}
@@ -173,9 +173,9 @@ export default function DetailPesananKasirPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="flex flex-col gap-6">
-          <Card>
+          <Card className="overflow-hidden">
             <CardHeader>
               <CardTitle>Item Pesanan</CardTitle>
             </CardHeader>
@@ -184,21 +184,21 @@ export default function DetailPesananKasirPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Produk</TableHead>
-                    <TableHead className="text-right">Harga</TableHead>
-                    <TableHead className="text-right">Jumlah</TableHead>
-                    <TableHead className="text-right">Subtotal</TableHead>
+                    <TableHead>Harga</TableHead>
+                    <TableHead>Jumlah</TableHead>
+                    <TableHead>Subtotal</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pesanan.items.map((item) => (
                     <TableRow key={item.produkId}>
                       <TableCell>
-                        <div className="font-medium">{item.namaProduk ?? "-"}</div>
+                        <div className="font-semibold">{item.namaProduk ?? "-"}</div>
                         <div className="text-xs text-muted-foreground">{item.kodeProduk ?? "-"}</div>
                       </TableCell>
-                      <TableCell className="tabular text-right">{formatRupiah(item.hargaSatuan)}</TableCell>
-                      <TableCell className="tabular text-right">{item.jumlah}</TableCell>
-                      <TableCell className="tabular text-right">{formatRupiah(item.subtotalBaris)}</TableCell>
+                      <TableCell className="tabular">{formatRupiah(item.hargaSatuan)}</TableCell>
+                      <TableCell className="tabular">{item.jumlah}</TableCell>
+                      <TableCell className="tabular font-semibold">{formatRupiah(item.subtotalBaris)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -244,7 +244,7 @@ export default function DetailPesananKasirPage() {
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-24">
           {bisaBayar ? (
             <Card>
               <CardHeader>
@@ -261,11 +261,11 @@ export default function DetailPesananKasirPage() {
                       if (baru === "TUNAI") setNominal("")
                     }}
                   >
-                    <TabsList className="h-11 w-full">
-                      <TabsTrigger value="TUNAI" className="h-full">
+                    <TabsList className="h-12 w-full">
+                      <TabsTrigger value="TUNAI" className="h-10">
                         TUNAI
                       </TabsTrigger>
-                      <TabsTrigger value="QRIS" className="h-full">
+                      <TabsTrigger value="QRIS" className="h-10">
                         QRIS
                       </TabsTrigger>
                     </TabsList>
@@ -288,14 +288,14 @@ export default function DetailPesananKasirPage() {
                     className="tabular h-11 text-base"
                   />
                   {metode === "TUNAI" ? (
-                    <p className="text-xs text-muted-foreground">
+                    <div className="rounded-lg bg-primary-soft px-3 py-2 text-xs text-primary-soft-foreground">
                       Kembalian (bantuan):{" "}
-                      <span className="tabular font-medium text-foreground">
+                      <span className="tabular font-semibold">
                         {kembalianBantuan !== null && kembalianBantuan >= 0
                           ? formatRupiah(kembalianBantuan)
                           : "-"}
                       </span>
-                    </p>
+                    </div>
                   ) : (
                     <p className="text-xs text-muted-foreground">
                       Simulasi QRIS: nominal otomatis sama dengan total.
@@ -317,7 +317,7 @@ export default function DetailPesananKasirPage() {
 
           {pesanan.status === "SELESAI" ? (
             <Card>
-              <CardContent className="flex flex-col gap-3 pt-2">
+              <CardContent className="flex flex-col gap-3 pt-0">
                 <p className="text-sm text-muted-foreground">
                   Pesanan sudah selesai dibayar. Struk dapat dicetak ulang.
                 </p>
@@ -333,7 +333,7 @@ export default function DetailPesananKasirPage() {
 
           {pesanan.status === "DIBATALKAN" ? (
             <Card>
-              <CardContent className="pt-2 text-sm text-muted-foreground">
+              <CardContent className="pt-0 text-sm text-muted-foreground">
                 Pesanan ini sudah dibatalkan dan tidak dapat dibayar.
               </CardContent>
             </Card>
@@ -341,7 +341,7 @@ export default function DetailPesananKasirPage() {
 
           {bisaBayar ? (
             <Button
-              variant="outline"
+              variant="destructive"
               size="lg"
               className="h-11 w-full"
               onClick={() => setKonfirmasiBatal(true)}

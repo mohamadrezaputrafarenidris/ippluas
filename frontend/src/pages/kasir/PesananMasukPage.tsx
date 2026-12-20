@@ -48,21 +48,23 @@ export default function PesananMasukPage() {
         }
       />
 
-      <div className="mb-4 max-w-sm">
-        <Label htmlFor="cari-kode" className="mb-1.5 block">
-          Cari kode pesanan
-        </Label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="cari-kode"
-            value={cari}
-            onChange={(e) => setCari(e.target.value)}
-            placeholder="Contoh: ORD-20261219"
-            className="h-11 pl-9"
-          />
-        </div>
-      </div>
+      <Card className="mb-4">
+        <CardContent className="p-4">
+          <div className="flex max-w-md flex-col gap-1.5">
+            <Label htmlFor="cari-kode">Cari kode pesanan</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="cari-kode"
+                value={cari}
+                onChange={(e) => setCari(e.target.value)}
+                placeholder="Contoh: ORD-20261219"
+                className="pl-9"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {query.isLoading ? (
         <TableSkeleton kolom={5} />
@@ -88,7 +90,7 @@ export default function PesananMasukPage() {
           }
         />
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -96,8 +98,8 @@ export default function PesananMasukPage() {
                   <TableHead>Kode Pesanan</TableHead>
                   <TableHead>Waktu Masuk</TableHead>
                   <TableHead>Sisa Waktu Bayar</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -107,20 +109,22 @@ export default function PesananMasukPage() {
                     className="cursor-pointer"
                     onClick={() => navigate(`/kasir/pesanan/${encodeURIComponent(p.kodePesanan)}`)}
                   >
-                    <TableCell className="font-medium">{p.kodePesanan}</TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="font-semibold text-primary">{p.kodePesanan}</TableCell>
+                    <TableCell className="text-muted-foreground">
                       {formatJamWita(p.waktuDibuat)} WITA
                     </TableCell>
                     <TableCell>
                       <PenandaWaktu batasBayar={p.waktuBatasBayar} waktuServer={p.waktuServer} />
                     </TableCell>
-                    <TableCell className="tabular text-right font-medium">
-                      {formatRupiah(p.total)}
-                    </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="tabular font-semibold">{formatRupiah(p.total)}</TableCell>
+                    <TableCell>
                       <Button
-                        size="lg"
-                        onClick={() => navigate(`/kasir/pesanan/${encodeURIComponent(p.kodePesanan)}`)}
+                        size="sm"
+                        className="h-9"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          navigate(`/kasir/pesanan/${encodeURIComponent(p.kodePesanan)}`)
+                        }}
                       >
                         Proses
                       </Button>
