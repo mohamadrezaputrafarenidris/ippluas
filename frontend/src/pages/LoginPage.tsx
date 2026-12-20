@@ -56,14 +56,19 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-[400px]">
-        <div className="mb-6 flex items-center justify-center gap-2 text-base font-semibold">
-          <Store className="size-5" />
-          <span>RM SIDU</span>
+      <div className="w-full max-w-md">
+        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+          <span className="inline-flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-soft">
+            <Store className="size-6" aria-hidden="true" />
+          </span>
+          <div>
+            <div className="font-heading text-xl font-bold">RM SIDU</div>
+            <div className="text-[11px] font-semibold tracking-wider text-primary uppercase">Rumah Makan</div>
+          </div>
         </div>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Masuk</CardTitle>
+            <CardTitle>Masuk</CardTitle>
             <CardDescription>Gunakan akun Anda untuk melanjutkan.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -96,17 +101,17 @@ export default function LoginPage() {
                 ) : null}
               </div>
               {error ? (
-                <div className="rounded-md border border-status-batal-border bg-status-batal-bg px-3 py-2 text-sm text-status-batal">
+                <div className="rounded-lg border border-destructive-border bg-destructive-soft px-3 py-2 text-sm text-destructive">
                   {error}
                 </div>
               ) : null}
-              <Button type="submit" className="w-full" disabled={proses}>
+              <Button type="submit" className="h-11 w-full" disabled={proses}>
                 {proses ? "Memproses..." : "Masuk"}
               </Button>
             </form>
-            <p className="mt-4 text-center text-sm text-muted-foreground">
+            <p className="mt-5 text-center text-sm text-muted-foreground">
               Belum punya akun?{" "}
-              <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">
+              <Link to="/register" className="font-semibold text-primary underline-offset-4 hover:underline">
                 Daftar
               </Link>
             </p>

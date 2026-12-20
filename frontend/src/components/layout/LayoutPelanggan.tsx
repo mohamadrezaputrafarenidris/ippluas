@@ -15,5 +15,5 @@ export function LayoutPelanggan() {
     { ke: "/pelanggan/riwayat", label: "Riwayat", ikon: <History className="size-4" /> },
   ]
 
-  return <NavigasiAtas judulAplikasi="RM SIDU" items={items} />
+  return <NavigasiAtas items={items} breakpoint="md" />
 }

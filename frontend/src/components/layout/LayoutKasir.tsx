@@ -8,5 +8,5 @@ const items: ItemNavigasi[] = [
 ]
 
 export function LayoutKasir() {
-  return <NavigasiAtas judulAplikasi="RM SIDU" items={items} />
+  return <NavigasiAtas items={items} breakpoint="md" />
 }

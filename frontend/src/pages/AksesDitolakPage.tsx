@@ -12,15 +12,17 @@ export default function AksesDitolakPage() {
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-md">
         <CardContent className="flex flex-col items-center gap-3 py-4 text-center">
-          <ShieldAlert className="size-8 text-destructive" />
+          <span className="inline-flex size-12 items-center justify-center rounded-xl bg-destructive-soft text-destructive">
+            <ShieldAlert className="size-6" />
+          </span>
           <h1 className="text-lg">Akses ditolak</h1>
           <p className="text-sm text-muted-foreground">
             Anda tidak memiliki izin untuk membuka halaman ini.
           </p>
           <Button
-            className="mt-2 w-full"
+            className="mt-2 h-11 w-full"
             onClick={() => navigate(sesi ? pathDashboard(sesi.peran) : "/login", { replace: true })}
           >
             {sesi ? "Kembali ke Dashboard" : "Ke Halaman Masuk"}

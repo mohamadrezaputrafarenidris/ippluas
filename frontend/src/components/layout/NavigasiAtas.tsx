@@ -1,18 +1,10 @@
 import { useState, type ReactNode } from "react"
 import { NavLink, Outlet, useNavigate } from "react-router-dom"
-import { ChevronDown, LogOut, Menu, Store } from "lucide-react"
+import { LogOut, Menu, Store, User } from "lucide-react"
 import { cn } from "cn"
 import { useAuth } from "@/context/AuthContext"
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { Sheet, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 
 export interface ItemNavigasi {
   ke: string
@@ -44,18 +36,18 @@ function TautanNav({
       onClick={onKlik}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors",
-          mobile ? "h-11" : "h-9",
+          "inline-flex items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors duration-150",
+          mobile ? "h-11 w-full rounded-lg" : "h-8",
           isActive
-            ? "bg-primary/5 text-primary"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "bg-primary text-primary-foreground"
+            : "text-muted-foreground hover:bg-transparent hover:text-foreground"
         )
       }
     >
       {item.ikon}
       <span>{item.label}</span>
       {item.lencana && item.lencana > 0 ? (
-        <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-secondary px-1.5 text-xs font-semibold text-secondary-foreground">
+        <span className="tabular ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-soft px-1.5 text-[11px] font-semibold text-primary-soft-foreground">
           {item.lencana}
         </span>
       ) : null}
@@ -63,65 +55,82 @@ function TautanNav({
   )
 }
 
-function MenuAkun() {
-  const { sesi, keluar } = useAuth()
-  const navigate = useNavigate()
+function ChipPengguna() {
+  const { sesi } = useAuth()
   if (!sesi) return null
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="min-w-0 gap-1.5 px-2">
-          <span className="max-w-20 truncate sm:max-w-36">{sesi.nama}</span>
-          <ChevronDown className="size-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel>
-          <div className="text-sm font-medium">{sesi.nama}</div>
-          <div className="text-xs font-normal text-muted-foreground">
-            {sesi.username} · {LABEL_PERAN[sesi.peran] ?? sesi.peran}
-          </div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() => {
-            keluar()
-            navigate("/login", { replace: true })
-          }}
-        >
-          <LogOut className="size-4" />
-          Keluar
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted px-3 py-1.5">
+      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <User className="size-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <div className="truncate text-[13px] font-semibold text-foreground">
+          {LABEL_PERAN[sesi.peran] ?? sesi.peran}: {sesi.nama}
+        </div>
+        <div className="truncate text-xs text-muted-foreground">{sesi.username}</div>
+      </div>
+    </div>
+  )
+}
+
+function Brand() {
+  return (
+    <div className="flex shrink-0 items-center gap-2.5">
+      <span className="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        <Store className="size-5" aria-hidden="true" />
+      </span>
+      <div className="flex flex-col leading-none">
+        <span className="font-heading text-base font-bold">RM SIDU</span>
+        <span className="mt-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase">
+          Rumah Makan
+        </span>
+      </div>
+    </div>
   )
 }
 
 export function NavigasiAtas({
-  judulAplikasi,
+  judulAplikasi = "RM SIDU",
   items,
   aksiKanan,
+  breakpoint = "md",
 }: {
-  judulAplikasi: string
+  judulAplikasi?: string
   items: ItemNavigasi[]
   aksiKanan?: ReactNode
+  breakpoint?: "md" | "xl"
 }) {
   const [terbuka, setTerbuka] = useState(false)
+  const { keluar } = useAuth()
+  const navigate = useNavigate()
+  const tahun = new Date().getFullYear()
+
+  const navKelas = breakpoint === "xl" ? "hidden xl:flex" : "hidden md:flex"
+  const menuKelas = breakpoint === "xl" ? "xl:hidden" : "md:hidden"
+  const kananKelas = breakpoint === "xl" ? "hidden xl:flex" : "hidden md:flex"
+
+  const keluarAplikasi = () => {
+    setTerbuka(false)
+    keluar()
+    navigate("/login", { replace: true })
+  }
+
   return (
-    <div className="min-h-svh bg-background">
+    <div className="flex min-h-svh flex-col bg-background">
       <header className="sticky top-0 z-30 border-b border-border bg-card">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Sheet open={terbuka} onOpenChange={setTerbuka}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Buka menu">
+              <Button variant="ghost" size="icon" className={menuKelas} aria-label="Buka menu">
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
+            <SheetContent side="left" className="w-80 p-0">
               <SheetHeader className="border-b border-border px-4 py-4">
-                <SheetTitle className="flex items-center gap-2 text-sm">
-                  <Store className="size-4" />
-                  {judulAplikasi}
+                <SheetTitle asChild>
+                  <div>
+                    <Brand />
+                  </div>
                 </SheetTitle>
               </SheetHeader>
               <nav className="flex flex-col gap-1 p-3">
@@ -131,26 +140,52 @@ export function NavigasiAtas({
                   </SheetClose>
                 ))}
               </nav>
+              <SheetFooter className="border-t border-border">
+                <ChipPengguna />
+                <Button variant="outline" className="w-full border-destructive-border text-destructive hover:bg-destructive-soft" onClick={keluarAplikasi}>
+                  <LogOut className="size-4" />
+                  Logout
+                </Button>
+              </SheetFooter>
             </SheetContent>
           </Sheet>
-          <div className="flex shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap">
-            <Store className="size-4 shrink-0" />
-            <span>{judulAplikasi}</span>
+
+          <div className="flex items-center gap-3">
+            <Brand />
+            <span className="sr-only">{judulAplikasi}</span>
           </div>
-          <nav className="ml-6 hidden items-center gap-1 md:flex">
+
+          <nav className={cn("ml-2 items-center rounded-lg bg-surface-muted p-1", navKelas)} aria-label="Navigasi utama">
             {items.map((item) => (
               <TautanNav key={item.ke} item={item} />
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-1">
+
+          <div className={cn("ml-auto items-center gap-2", kananKelas)}>
             {aksiKanan}
-            <MenuAkun />
+            <ChipPengguna />
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 border-destructive-border bg-card px-3 text-destructive hover:bg-destructive-soft"
+              onClick={keluarAplikasi}
+            >
+              <LogOut className="size-4" />
+              Logout
+            </Button>
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-4 py-6">
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <Outlet />
       </main>
+
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-4 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">
+          © {tahun} RM SIDU. Sistem pemesanan dan kasir rumah makan.
+        </div>
+      </footer>
     </div>
   )
 }

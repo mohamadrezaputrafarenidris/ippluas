@@ -1,7 +1,7 @@
 import { Ticket, Users, Package, LayoutDashboard, FileText } from "lucide-react"
-import { LayoutPemilik, type ItemSidebar } from "@/components/layout/LayoutPemilik"
+import { NavigasiAtas, type ItemNavigasi } from "@/components/layout/NavigasiAtas"
 
-const items: ItemSidebar[] = [
+const items: ItemNavigasi[] = [
   { ke: "/pemilik", label: "Dashboard", ikon: <LayoutDashboard className="size-4" />, akhir: true },
   { ke: "/pemilik/produk", label: "Produk", ikon: <Package className="size-4" /> },
   { ke: "/pemilik/promo", label: "Promo", ikon: <Ticket className="size-4" /> },
@@ -10,5 +10,5 @@ const items: ItemSidebar[] = [
 ]
 
 export function LayoutPemilikApp() {
-  return <LayoutPemilik items={items} />
+  return <NavigasiAtas items={items} breakpoint="xl" />
 }
