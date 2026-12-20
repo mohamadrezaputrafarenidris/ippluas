@@ -233,36 +233,38 @@ export default function ProdukPage() {
         }
       />
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex flex-1 flex-col gap-1.5 sm:max-w-xs">
-          <Label htmlFor="cari-produk">Cari nama atau kode</Label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="cari-produk"
-              value={cari}
-              onChange={(e) => setCari(e.target.value)}
-              placeholder="Cari produk"
-              className="pl-9"
-            />
+      <Card className="mb-4">
+        <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-end">
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Label htmlFor="cari-produk">Cari nama atau kode</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="cari-produk"
+                value={cari}
+                onChange={(e) => setCari(e.target.value)}
+                placeholder="Cari produk"
+                className="pl-9"
+              />
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col gap-1.5 sm:w-48">
-          <Label>Urutkan</Label>
-          <Select value={urutan} onValueChange={(v) => setUrutan(v as Urutan)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="kode-asc">Kode A-Z</SelectItem>
-              <SelectItem value="nama-asc">Nama A-Z</SelectItem>
-              <SelectItem value="harga-asc">Harga terendah</SelectItem>
-              <SelectItem value="harga-desc">Harga tertinggi</SelectItem>
-              <SelectItem value="stok-asc">Stok terendah</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+          <div className="flex flex-col gap-1.5 md:w-48">
+            <Label>Urutkan</Label>
+            <Select value={urutan} onValueChange={(v) => setUrutan(v as Urutan)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="kode-asc">Kode A-Z</SelectItem>
+                <SelectItem value="nama-asc">Nama A-Z</SelectItem>
+                <SelectItem value="harga-asc">Harga terendah</SelectItem>
+                <SelectItem value="harga-desc">Harga tertinggi</SelectItem>
+                <SelectItem value="stok-asc">Stok terendah</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
 
       {query.isLoading ? (
         <TableSkeleton kolom={7} />
@@ -284,7 +286,7 @@ export default function ProdukPage() {
           }
         />
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -292,10 +294,10 @@ export default function ProdukPage() {
                   <TableHead>Foto</TableHead>
                   <TableHead>Kode</TableHead>
                   <TableHead>Nama</TableHead>
-                  <TableHead className="text-right">Harga</TableHead>
-                  <TableHead className="text-right">Stok</TableHead>
+                  <TableHead>Harga</TableHead>
+                  <TableHead>Stok</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -305,23 +307,25 @@ export default function ProdukPage() {
                       <FotoProduk
                         fotoUrl={produk.fotoUrl}
                         alt={produk.nama}
-                        className="size-10 rounded-md"
+                        className="mx-auto size-12 rounded-lg"
                         ukuranIkon="size-4"
+                        width={48}
+                        height={48}
                       />
                     </TableCell>
-                    <TableCell className="font-mono text-xs">{produk.kode}</TableCell>
-                    <TableCell className="font-medium">{produk.nama}</TableCell>
-                    <TableCell className="tabular text-right">{formatRupiah(produk.harga)}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-xs text-muted-foreground">{produk.kode}</TableCell>
+                    <TableCell className="font-semibold">{produk.nama}</TableCell>
+                    <TableCell className="tabular font-semibold">{formatRupiah(produk.harga)}</TableCell>
+                    <TableCell>
                       {editStokId === produk.id ? (
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="flex items-center justify-center gap-1">
                           <Input
                             aria-label={`Stok baru ${produk.nama}`}
                             type="number"
                             min={0}
                             value={editStokNilai}
                             onChange={(e) => setEditStokNilai(e.target.value)}
-                            className="tabular h-9 w-20 text-right"
+                            className="tabular h-9 w-20 text-center"
                             autoFocus
                           />
                           <Button
@@ -347,7 +351,7 @@ export default function ProdukPage() {
                           </Button>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="flex items-center justify-center gap-1">
                           <span className="tabular">{formatAngkaId(produk.stok)}</span>
                           <Button
                             variant="ghost"
@@ -368,22 +372,27 @@ export default function ProdukPage() {
                         variant="outline"
                         className={
                           produk.aktif
-                            ? "border-status-selesai-border bg-status-selesai-bg text-status-selesai"
-                            : "border-border bg-muted text-muted-foreground"
+                            ? "gap-1.5 border-status-selesai-border bg-status-selesai-bg text-status-selesai"
+                            : "gap-1.5 border-border bg-nonaktif-bg text-nonaktif-fg"
                         }
                       >
+                        <span
+                          className={`size-1.5 rounded-full ${produk.aktif ? "bg-status-dot-selesai" : "bg-nonaktif-fg"}`}
+                          aria-hidden="true"
+                        />
                         {produk.aktif ? "Aktif" : "Nonaktif"}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="flex justify-end gap-1">
-                        <Button variant="outline" size="sm" onClick={() => bukaUbah(produk)}>
+                      <div className="flex items-center justify-center gap-2">
+                        <Button variant="outline" size="sm" className="h-9" onClick={() => bukaUbah(produk)}>
                           Ubah
                         </Button>
                         {produk.aktif ? (
                           <Button
-                            variant="outline"
+                            variant="destructive"
                             size="sm"
+                            className="h-9"
                             onClick={() => setNonaktifTarget(produk)}
                           >
                             Nonaktifkan
@@ -392,6 +401,7 @@ export default function ProdukPage() {
                           <Button
                             variant="outline"
                             size="sm"
+                            className="h-9"
                             disabled={ubahStatus.isPending}
                             onClick={() => ubahStatus.mutate(produk)}
                           >
@@ -418,7 +428,7 @@ export default function ProdukPage() {
           }
         }}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{diedit ? "Ubah Produk" : "Tambah Produk"}</DialogTitle>
             <DialogDescription>
@@ -430,17 +440,17 @@ export default function ProdukPage() {
             className="flex flex-col gap-4"
             noValidate
           >
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="kode">Kode Produk</Label>
-              <Input id="kode" placeholder="Contoh: KOPI-001" aria-invalid={!!galat.kode} {...form.register("kode")} />
-              {galat.kode ? <p className="text-xs text-destructive">{galat.kode.message}</p> : null}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="nama">Nama Produk</Label>
-              <Input id="nama" placeholder="Contoh: Kopi" aria-invalid={!!galat.nama} {...form.register("nama")} />
-              {galat.nama ? <p className="text-xs text-destructive">{galat.nama.message}</p> : null}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="kode">Kode Produk</Label>
+                <Input id="kode" placeholder="Contoh: KOPI-001" aria-invalid={!!galat.kode} {...form.register("kode")} />
+                {galat.kode ? <p className="text-xs text-destructive">{galat.kode.message}</p> : null}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="nama">Nama Produk</Label>
+                <Input id="nama" placeholder="Contoh: Kopi" aria-invalid={!!galat.nama} {...form.register("nama")} />
+                {galat.nama ? <p className="text-xs text-destructive">{galat.nama.message}</p> : null}
+              </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="harga">Harga (Rp)</Label>
                 <Input
@@ -469,7 +479,7 @@ export default function ProdukPage() {
             <div className="flex flex-col gap-2">
               <Label>Foto Produk (opsional)</Label>
               <div className="flex items-center gap-3">
-                <div className="size-16 overflow-hidden rounded-md border border-border bg-muted">
+                <div className="size-20 overflow-hidden rounded-lg border border-border bg-surface-muted">
                   {fotoPreviewUrl ? (
                     <img
                       src={fotoPreviewUrl}
@@ -489,7 +499,7 @@ export default function ProdukPage() {
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => pilihFoto(e.target.files?.[0] ?? null)}
-                    className="h-9 text-xs"
+                    className="h-11 text-xs"
                   />
                   <p className="text-xs text-muted-foreground">
                     JPEG, PNG, atau WebP, maksimal 2 MB.

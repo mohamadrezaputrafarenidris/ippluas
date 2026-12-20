@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/common/PageHeader"
 import { EmptyState, ErrorState } from "@/components/common/State"
 import { KartuSkeleton, TableSkeleton } from "@/components/common/DataView"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -42,7 +42,7 @@ export default function LaporanHarianPage() {
       <PageHeader judul="Laporan Harian" deskripsi="Rekap pesanan selesai yang dibayar pada tanggal tertentu (WITA)." />
 
       <Card className="mb-6 max-w-sm">
-        <CardContent className="flex flex-col gap-3 pt-2">
+        <CardContent className="flex flex-col gap-3 p-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="tanggal-laporan">Tanggal</Label>
             <Input
@@ -75,21 +75,17 @@ export default function LaporanHarianPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <Card>
-              <CardHeader>
-                <CardTitle className="text-muted-foreground">Jumlah Pesanan Selesai</CardTitle>
-              </CardHeader>
               <CardContent>
-                <div className="tabular text-2xl font-semibold">
+                <div className="text-[13px] font-medium text-muted-foreground">Jumlah Pesanan Selesai</div>
+                <div className="font-heading tabular text-[26px] leading-tight font-bold text-primary">
                   {formatAngkaId(laporan.data.jumlahPesananSelesai)}
                 </div>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader>
-                <CardTitle className="text-muted-foreground">Total Pendapatan</CardTitle>
-              </CardHeader>
               <CardContent>
-                <div className="tabular text-2xl font-semibold">
+                <div className="text-[13px] font-medium text-muted-foreground">Total Pendapatan</div>
+                <div className="font-heading tabular text-[26px] leading-tight font-bold text-primary">
                   {formatRupiah(laporan.data.totalPendapatan)}
                 </div>
               </CardContent>
@@ -108,26 +104,26 @@ export default function LaporanHarianPage() {
                 }
               />
             ) : (
-              <Card>
+              <Card className="overflow-hidden">
                 <CardContent className="p-0">
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Kode</TableHead>
                         <TableHead>Produk</TableHead>
-                        <TableHead className="text-right">Jumlah Terjual</TableHead>
-                        <TableHead className="text-right">Total Penjualan</TableHead>
+                        <TableHead>Jumlah Terjual</TableHead>
+                        <TableHead>Total Penjualan</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {laporan.data.rincian.map((r) => (
                         <TableRow key={r.produkId}>
-                          <TableCell className="font-mono text-xs">{r.kodeProduk ?? "-"}</TableCell>
-                          <TableCell className="font-medium">{r.namaProduk ?? "-"}</TableCell>
-                          <TableCell className="tabular text-right">
+                          <TableCell className="text-xs text-muted-foreground">{r.kodeProduk ?? "-"}</TableCell>
+                          <TableCell className="font-semibold">{r.namaProduk ?? "-"}</TableCell>
+                          <TableCell className="tabular">
                             {formatAngkaId(r.jumlahTerjual)}
                           </TableCell>
-                          <TableCell className="tabular text-right font-medium">
+                          <TableCell className="tabular font-semibold">
                             {formatRupiah(r.totalPenjualan)}
                           </TableCell>
                         </TableRow>

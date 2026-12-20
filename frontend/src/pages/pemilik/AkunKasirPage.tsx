@@ -113,7 +113,7 @@ export default function AkunKasirPage() {
           }
         />
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -121,31 +121,36 @@ export default function AkunKasirPage() {
                   <TableHead>Nama</TableHead>
                   <TableHead>Username</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {daftar.map((kasir) => (
                   <TableRow key={kasir.id}>
-                    <TableCell className="font-medium">{kasir.nama}</TableCell>
+                    <TableCell className="font-semibold">{kasir.nama}</TableCell>
                     <TableCell>{kasir.username}</TableCell>
                     <TableCell>
                       <Badge
                         variant="outline"
                         className={
                           kasir.aktif
-                            ? "border-status-selesai-border bg-status-selesai-bg text-status-selesai"
-                            : "border-border bg-muted text-muted-foreground"
+                            ? "gap-1.5 border-status-selesai-border bg-status-selesai-bg text-status-selesai"
+                            : "gap-1.5 border-border bg-nonaktif-bg text-nonaktif-fg"
                         }
                       >
+                        <span
+                          className={`size-1.5 rounded-full ${kasir.aktif ? "bg-status-dot-selesai" : "bg-nonaktif-fg"}`}
+                          aria-hidden="true"
+                        />
                         {kasir.aktif ? "Aktif" : "Nonaktif"}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell>
                       {kasir.aktif ? (
                         <Button
-                          variant="outline"
+                          variant="destructive"
                           size="sm"
+                          className="h-9"
                           onClick={() => setTargetNonaktif(kasir)}
                         >
                           Nonaktifkan
@@ -154,6 +159,7 @@ export default function AkunKasirPage() {
                         <Button
                           variant="outline"
                           size="sm"
+                          className="h-9"
                           disabled={ubahAktif.isPending}
                           onClick={() => ubahAktif.mutate({ id: kasir.id, aktif: true })}
                         >
@@ -170,7 +176,7 @@ export default function AkunKasirPage() {
       )}
 
       <Dialog open={dialogBuka} onOpenChange={setDialogBuka}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Tambah Akun Kasir</DialogTitle>
             <DialogDescription>Akun kasir baru dapat langsung login.</DialogDescription>
@@ -180,6 +186,7 @@ export default function AkunKasirPage() {
             className="flex flex-col gap-4"
             noValidate
           >
+            <div className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="nama">Nama</Label>
               <Input
@@ -215,6 +222,7 @@ export default function AkunKasirPage() {
               {galat.password ? (
                 <p className="text-xs text-destructive">{galat.password.message}</p>
               ) : null}
+            </div>
             </div>
             <DialogFooter>
               <Button

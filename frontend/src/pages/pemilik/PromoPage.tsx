@@ -160,21 +160,23 @@ export default function PromoPage() {
         }
       />
 
-      <div className="mb-4 max-w-xs">
-        <Label htmlFor="cari-promo" className="mb-1.5 block">
-          Cari kode promo
-        </Label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="cari-promo"
-            value={cari}
-            onChange={(e) => setCari(e.target.value)}
-            placeholder="Contoh: HEMAT"
-            className="pl-9"
-          />
-        </div>
-      </div>
+      <Card className="mb-4">
+        <CardContent className="p-4">
+          <div className="flex max-w-md flex-col gap-1.5">
+            <Label htmlFor="cari-promo">Cari kode promo</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="cari-promo"
+                value={cari}
+                onChange={(e) => setCari(e.target.value)}
+                placeholder="Contoh: HEMAT"
+                className="pl-9"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {query.isLoading ? (
         <TableSkeleton kolom={6} />
@@ -196,32 +198,32 @@ export default function PromoPage() {
           }
         />
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Kode</TableHead>
-                  <TableHead className="text-right">Diskon</TableHead>
-                  <TableHead className="text-right">Minimal Belanja</TableHead>
-                  <TableHead className="text-right">Kuota Terpakai</TableHead>
+                  <TableHead>Diskon</TableHead>
+                  <TableHead>Minimal Belanja</TableHead>
+                  <TableHead>Kuota Terpakai</TableHead>
                   <TableHead>Periode</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {daftar.map((promo) => (
                   <TableRow key={promo.id}>
-                    <TableCell className="font-mono text-xs font-medium">{promo.kode}</TableCell>
-                    <TableCell className="tabular text-right">{promo.persen}%</TableCell>
-                    <TableCell className="tabular text-right">
+                    <TableCell className="font-semibold text-primary">{promo.kode}</TableCell>
+                    <TableCell className="tabular">{promo.persen}%</TableCell>
+                    <TableCell className="tabular">
                       {formatRupiah(promo.minimalBelanja)}
                     </TableCell>
-                    <TableCell className="tabular text-right">
+                    <TableCell className="tabular">
                       {formatAngkaId(promo.kuotaTerpakai)} / {formatAngkaId(promo.kuota)}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="text-muted-foreground">
                       {formatTanggal(promo.tanggalMulai)} - {formatTanggal(promo.tanggalAkhir)}
                     </TableCell>
                     <TableCell>
@@ -229,21 +231,26 @@ export default function PromoPage() {
                         variant="outline"
                         className={
                           promo.aktif
-                            ? "border-status-selesai-border bg-status-selesai-bg text-status-selesai"
-                            : "border-border bg-muted text-muted-foreground"
+                            ? "gap-1.5 border-status-selesai-border bg-status-selesai-bg text-status-selesai"
+                            : "gap-1.5 border-border bg-nonaktif-bg text-nonaktif-fg"
                         }
                       >
+                        <span
+                          className={`size-1.5 rounded-full ${promo.aktif ? "bg-status-dot-selesai" : "bg-nonaktif-fg"}`}
+                          aria-hidden="true"
+                        />
                         {promo.aktif ? "Aktif" : "Nonaktif"}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="flex justify-end gap-1">
-                        <Button variant="outline" size="sm" onClick={() => bukaUbah(promo)}>
+                      <div className="flex items-center justify-center gap-2">
+                        <Button variant="outline" size="sm" className="h-9" onClick={() => bukaUbah(promo)}>
                           Ubah
                         </Button>
                         <Button
-                          variant="outline"
+                          variant={promo.aktif ? "destructive" : "outline"}
                           size="sm"
+                          className="h-9"
                           disabled={ubahAktif.isPending}
                           onClick={() => ubahAktif.mutate(promo)}
                         >
@@ -280,7 +287,8 @@ export default function PromoPage() {
             className="flex flex-col gap-4"
             noValidate
           >
-            <div className="flex flex-col gap-1.5">
+            <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-1.5 md:col-span-2">
               <Label htmlFor="kode">Kode Promo</Label>
               <Input
                 id="kode"
@@ -291,7 +299,7 @@ export default function PromoPage() {
               />
               {galat.kode ? <p className="text-xs text-destructive">{galat.kode.message}</p> : null}
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="contents">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="persen">Diskon (%)</Label>
                 <Input
@@ -332,7 +340,7 @@ export default function PromoPage() {
                 {galat.kuota ? <p className="text-xs text-destructive">{galat.kuota.message}</p> : null}
               </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="contents">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="tanggalMulai">Tanggal Mulai</Label>
                 <Input
@@ -357,6 +365,7 @@ export default function PromoPage() {
                   <p className="text-xs text-destructive">{galat.tanggalAkhir.message}</p>
                 ) : null}
               </div>
+            </div>
             </div>
             <DialogFooter>
               <Button

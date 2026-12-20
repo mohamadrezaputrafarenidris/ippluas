@@ -71,182 +71,184 @@ export default function DashboardPemilik() {
         <>
           <div className="grid gap-4 sm:grid-cols-3">
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-muted-foreground">Pendapatan Hari Ini</CardTitle>
-                <Wallet className="size-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="tabular text-2xl font-semibold">
-                  {formatRupiah(ringkasan.data.totalPendapatan)}
+              <CardContent className="flex items-start gap-3">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                  <Wallet className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-medium text-muted-foreground">Pendapatan Hari Ini</div>
+                  <div className="font-heading tabular truncate text-[26px] leading-tight font-bold text-primary">
+                    {formatRupiah(ringkasan.data.totalPendapatan)}
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">Dari pesanan selesai hari ini.</p>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">Dari pesanan selesai hari ini.</p>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-muted-foreground">Pesanan Selesai Hari Ini</CardTitle>
-                <Receipt className="size-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="tabular text-2xl font-semibold">
-                  {ringkasan.data.jumlahPesananSelesai}
+              <CardContent className="flex items-start gap-3">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                  <Receipt className="size-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <div className="text-[13px] font-medium text-muted-foreground">Pesanan Selesai Hari Ini</div>
+                  <div className="font-heading tabular text-[26px] leading-tight font-bold text-primary">
+                    {ringkasan.data.jumlahPesananSelesai}
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">Pesanan berstatus selesai dibayar.</p>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Pesanan berstatus selesai dibayar.
-                </p>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-muted-foreground">Produk Stok Menipis</CardTitle>
-                <AlertTriangle className="size-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="tabular text-2xl font-semibold">
-                  {ringkasan.data.stokMenipis.length}
+              <CardContent className="flex items-start gap-3">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                  <AlertTriangle className="size-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <div className="text-[13px] font-medium text-muted-foreground">Produk Stok Menipis</div>
+                  <div className="font-heading tabular text-[26px] leading-tight font-bold text-primary">
+                    {ringkasan.data.stokMenipis.length}
+                  </div>
+                  <Link
+                    to="/pemilik/produk"
+                    className="mt-1 inline-block text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    Kelola produk
+                  </Link>
                 </div>
-                <Link
-                  to="/pemilik/produk"
-                  className="mt-1 inline-block text-xs font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  Kelola produk
-                </Link>
               </CardContent>
             </Card>
           </div>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-            <Card>
-              <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <CardTitle>Pendapatan {rentang} Hari Terakhir</CardTitle>
-                <Tabs value={rentang} onValueChange={(v) => setRentang(v as "7" | "30")}>
-                  <TabsList className="h-9">
-                    <TabsTrigger value="7" className="h-full px-3">
-                      7 Hari
-                    </TabsTrigger>
-                    <TabsTrigger value="30" className="h-full px-3">
-                      30 Hari
-                    </TabsTrigger>
-                  </TabsList>
-                </Tabs>
+          <Card className="mt-6">
+            <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <CardTitle>Pendapatan {rentang} Hari Terakhir</CardTitle>
+              <Tabs value={rentang} onValueChange={(v) => setRentang(v as "7" | "30")}>
+                <TabsList>
+                  <TabsTrigger value="7" className="px-4">
+                    7 Hari
+                  </TabsTrigger>
+                  <TabsTrigger value="30" className="px-4">
+                    30 Hari
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </CardHeader>
+            <CardContent>
+              {grafik.isLoading ? (
+                <div className="h-64 animate-pulse rounded-lg bg-surface-muted" />
+              ) : grafik.isError ? (
+                <ErrorState pesan={pesanError(grafik.error)} onCobaLagi={() => grafik.refetch()} />
+              ) : dataGrafik.length === 0 ? (
+                <EmptyState pesan="Belum ada data pendapatan." />
+              ) : (
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={dataGrafik} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                      <CartesianGrid vertical={false} stroke="var(--border)" />
+                      <XAxis
+                        dataKey="label"
+                        tickLine={false}
+                        axisLine={false}
+                        tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                        interval={rentang === "30" ? 4 : 0}
+                      />
+                      <YAxis
+                        tickLine={false}
+                        axisLine={false}
+                        width={56}
+                        tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                        tickFormatter={(v: number) => `Rp${formatRingkas.format(v)}`}
+                      />
+                      <Tooltip
+                        cursor={{ fill: "var(--surface-muted)" }}
+                        formatter={(value) => [formatRupiah(Number(value)), "Pendapatan"]}
+                        labelFormatter={(label) => `Tanggal ${label}`}
+                        contentStyle={{
+                          background: "var(--card)",
+                          border: "1px solid var(--border)",
+                          borderRadius: "8px",
+                          fontSize: 12,
+                          color: "var(--card-foreground)",
+                        }}
+                      />
+                      <Bar dataKey="pendapatan" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <Card className="overflow-hidden">
+              <CardHeader>
+                <CardTitle>Produk Terlaris Hari Ini</CardTitle>
               </CardHeader>
-              <CardContent>
-                {grafik.isLoading ? (
-                  <div className="h-64 animate-pulse rounded-md bg-muted" />
-                ) : grafik.isError ? (
-                  <ErrorState pesan={pesanError(grafik.error)} onCobaLagi={() => grafik.refetch()} />
-                ) : dataGrafik.length === 0 ? (
-                  <EmptyState pesan="Belum ada data pendapatan." />
+              <CardContent className="p-0">
+                {ringkasan.data.produkTerlaris.length === 0 ? (
+                  <p className="px-5 text-sm text-muted-foreground">Belum ada penjualan hari ini.</p>
                 ) : (
-                  <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={dataGrafik} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                        <CartesianGrid vertical={false} stroke="var(--border)" />
-                        <XAxis
-                          dataKey="label"
-                          tickLine={false}
-                          axisLine={false}
-                          tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-                          interval={rentang === "30" ? 4 : 0}
-                        />
-                        <YAxis
-                          tickLine={false}
-                          axisLine={false}
-                          width={56}
-                          tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-                          tickFormatter={(v: number) => `Rp${formatRingkas.format(v)}`}
-                        />
-                        <Tooltip
-                          cursor={{ fill: "var(--muted)" }}
-                          formatter={(value) => [formatRupiah(Number(value)), "Pendapatan"]}
-                          labelFormatter={(label) => `Tanggal ${label}`}
-                          contentStyle={{
-                            background: "var(--popover)",
-                            border: "1px solid var(--border)",
-                            borderRadius: "var(--radius)",
-                            fontSize: 12,
-                            color: "var(--popover-foreground)",
-                          }}
-                        />
-                        <Bar dataKey="pendapatan" fill="var(--chart-1)" radius={[3, 3, 0, 0]} maxBarSize={36} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Produk</TableHead>
+                        <TableHead>Terjual</TableHead>
+                        <TableHead>Penjualan</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {ringkasan.data.produkTerlaris.map((p) => (
+                        <TableRow key={p.produkId}>
+                          <TableCell>
+                            <div className="font-semibold">{p.namaProduk ?? "-"}</div>
+                            <div className="text-xs text-muted-foreground">{p.kodeProduk ?? "-"}</div>
+                          </TableCell>
+                          <TableCell className="tabular">{p.jumlahTerjual}</TableCell>
+                          <TableCell className="tabular font-semibold">
+                            {formatRupiah(p.totalPenjualan)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 )}
               </CardContent>
             </Card>
 
-            <div className="flex flex-col gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Produk Terlaris Hari Ini</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  {ringkasan.data.produkTerlaris.length === 0 ? (
-                    <p className="px-4 text-sm text-muted-foreground">Belum ada penjualan hari ini.</p>
-                  ) : (
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Produk</TableHead>
-                          <TableHead className="text-right">Terjual</TableHead>
-                          <TableHead className="text-right">Penjualan</TableHead>
+            <Card className="overflow-hidden">
+              <CardHeader>
+                <CardTitle>Stok Menipis</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                {ringkasan.data.stokMenipis.length === 0 ? (
+                  <p className="px-5 text-sm text-muted-foreground">
+                    Semua produk aktif memiliki stok yang cukup.
+                  </p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Produk</TableHead>
+                        <TableHead>Stok</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {ringkasan.data.stokMenipis.map((p) => (
+                        <TableRow key={p.id}>
+                          <TableCell>
+                            <div className="font-semibold">{p.nama}</div>
+                            <div className="text-xs text-muted-foreground">{p.kode}</div>
+                          </TableCell>
+                          <TableCell className="tabular font-semibold text-status-batal">
+                            {p.stok}
+                          </TableCell>
                         </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {ringkasan.data.produkTerlaris.map((p) => (
-                          <TableRow key={p.produkId}>
-                            <TableCell>
-                              <div className="font-medium">{p.namaProduk ?? "-"}</div>
-                              <div className="text-xs text-muted-foreground">{p.kodeProduk ?? "-"}</div>
-                            </TableCell>
-                            <TableCell className="tabular text-right">{p.jumlahTerjual}</TableCell>
-                            <TableCell className="tabular text-right">
-                              {formatRupiah(p.totalPenjualan)}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Stok Menipis</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  {ringkasan.data.stokMenipis.length === 0 ? (
-                    <p className="px-4 text-sm text-muted-foreground">
-                      Semua produk aktif memiliki stok yang cukup.
-                    </p>
-                  ) : (
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Produk</TableHead>
-                          <TableHead className="text-right">Stok</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {ringkasan.data.stokMenipis.map((p) => (
-                          <TableRow key={p.id}>
-                            <TableCell>
-                              <div className="font-medium">{p.nama}</div>
-                              <div className="text-xs text-muted-foreground">{p.kode}</div>
-                            </TableCell>
-                            <TableCell className="tabular text-right font-medium text-status-batal">
-                              {p.stok}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
           </div>
         </>
       ) : null}
