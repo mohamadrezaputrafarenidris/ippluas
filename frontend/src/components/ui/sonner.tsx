@@ -6,14 +6,13 @@ function Toaster(props: ToasterProps) {
       theme="light"
       position="top-right"
       className="toaster group"
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-        } as React.CSSProperties
-      }
+      toastOptions={{
+        classNames: {
+          toast: "rounded-xl border border-border bg-card text-card-foreground shadow-large",
+          title: "font-sans text-sm font-semibold",
+          description: "font-sans text-[13px] text-muted-foreground",
+        },
+      }}
       {...props}
     />
   )

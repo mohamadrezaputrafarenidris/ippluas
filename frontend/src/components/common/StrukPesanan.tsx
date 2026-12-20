@@ -1,6 +1,5 @@
 import { StatusBadge } from "@/components/common/StatusBadge"
 import { Card, CardContent } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { formatRupiah, formatTanggalWaktu } from "@/lib/format"
 import type { Struk } from "@/types"
 
@@ -13,16 +12,20 @@ function Baris({ label, nilai, tebal = false }: { label: string; nilai: string; 
   )
 }
 
+function GarisPutus() {
+  return <div className="border-t border-dashed border-border" aria-hidden="true" />
+}
+
 /** Komponen struk kasir (format struk 80mm) dipakai halaman struk dan riwayat kasir. */
 export function StrukPesanan({ struk, areaId }: { struk: Struk; areaId?: string }) {
   return (
-    <Card id={areaId} className="rounded-lg">
-      <CardContent className="flex flex-col gap-3 font-mono text-xs leading-relaxed">
+    <Card id={areaId} className="mx-auto w-full max-w-[360px] rounded-xl border-border shadow-soft">
+      <CardContent className="flex flex-col gap-3 px-5 font-mono text-xs leading-relaxed">
         <div className="text-center">
           <div className="text-sm font-semibold">RM SIDU</div>
           <div className="mt-1">Struk Pesanan</div>
         </div>
-        <Separator />
+        <GarisPutus />
         <div>
           <Baris label="Kode Pesanan" nilai={struk.kodePesanan} />
           <Baris label="Waktu Dibuat" nilai={`${formatTanggalWaktu(struk.waktuDibuat)} WITA`} />
@@ -34,7 +37,7 @@ export function StrukPesanan({ struk, areaId }: { struk: Struk; areaId?: string 
             <Baris label="Batas Bayar" nilai={`${formatTanggalWaktu(struk.waktuBatasBayar)} WITA`} />
           ) : null}
         </div>
-        <Separator />
+        <GarisPutus />
         <div className="flex flex-col gap-1">
           {struk.items.map((item) => (
             <div key={item.produkId}>
@@ -46,7 +49,7 @@ export function StrukPesanan({ struk, areaId }: { struk: Struk; areaId?: string 
             </div>
           ))}
         </div>
-        <Separator />
+        <GarisPutus />
         <div>
           <Baris label="Subtotal" nilai={formatRupiah(struk.subtotal)} />
           <Baris
@@ -54,10 +57,10 @@ export function StrukPesanan({ struk, areaId }: { struk: Struk; areaId?: string 
             nilai={struk.diskon > 0 ? `-${formatRupiah(struk.diskon)}` : formatRupiah(0)}
           />
           <Baris label="Pajak (10%)" nilai={formatRupiah(struk.pajak)} />
-          <Separator className="my-1" />
+          <GarisPutus />
           <Baris label="TOTAL" nilai={formatRupiah(struk.total)} tebal />
         </div>
-        <Separator />
+        <GarisPutus />
         {struk.metodeBayar ? (
           <div>
             <Baris label="Metode Bayar" nilai={struk.metodeBayar} />
@@ -72,7 +75,7 @@ export function StrukPesanan({ struk, areaId }: { struk: Struk; areaId?: string 
         ) : (
           <div className="text-center text-muted-foreground">Belum dibayar</div>
         )}
-        <Separator />
+        <GarisPutus />
         <div className="text-center">Terima kasih telah berbelanja.</div>
       </CardContent>
     </Card>

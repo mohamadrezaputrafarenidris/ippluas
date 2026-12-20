@@ -12,8 +12,10 @@ export function EmptyState({
   ikon?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-card px-4 py-10 text-center">
-      <div className="text-muted-foreground">{ikon ?? <Inbox className="size-6" />}</div>
+    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card px-4 py-10 text-center">
+      <div className="inline-flex size-11 items-center justify-center rounded-lg bg-primary-soft text-primary">
+        {ikon ?? <Inbox className="size-5" />}
+      </div>
       <p className="text-sm text-muted-foreground">{pesan}</p>
       {aksi}
     </div>
@@ -28,9 +30,11 @@ export function ErrorState({
   onCobaLagi?: () => void
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-status-batal-border bg-status-batal-bg px-4 py-8 text-center">
-      <AlertCircle className="size-5 text-status-batal" />
-      <p className="text-sm font-medium text-status-batal">{pesan}</p>
+    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-destructive-border bg-destructive-soft px-4 py-8 text-center">
+      <div className="inline-flex size-11 items-center justify-center rounded-lg bg-white/60 text-destructive">
+        <AlertCircle className="size-5" />
+      </div>
+      <p className="text-sm font-medium text-destructive">{pesan}</p>
       {onCobaLagi ? (
         <Button variant="outline" size="sm" onClick={onCobaLagi}>
           <RefreshCw className="size-3.5" />

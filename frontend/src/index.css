@@ -1,13 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+    --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -23,18 +22,25 @@
     --color-chart-1: var(--chart-1);
     --color-ring: var(--ring);
     --color-input: var(--input);
+    --color-border-strong: var(--border-strong);
     --color-border: var(--border);
-    --color-destructive: var(--destructive);
+    --color-destructive-border: var(--destructive-border);
+    --color-destructive-soft: var(--destructive-soft);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive: var(--destructive);
+    --color-nonaktif-border: var(--nonaktif-border);
+    --color-nonaktif-fg: var(--nonaktif-fg);
+    --color-nonaktif-bg: var(--nonaktif-bg);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
     --color-muted: var(--muted);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-secondary: var(--secondary);
+    --color-primary-active: var(--primary-active);
     --color-primary-hover: var(--primary-hover);
-    --color-primary-soft: var(--primary-soft);
     --color-primary-soft-foreground: var(--primary-soft-foreground);
+    --color-primary-soft: var(--primary-soft);
     --color-primary-foreground: var(--primary-foreground);
     --color-primary: var(--primary);
     --color-popover-foreground: var(--popover-foreground);
@@ -43,6 +49,12 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-surface-muted: var(--surface-muted);
+    --color-status-info: var(--status-info);
+    --color-status-info-bg: var(--status-info-bg);
+    --color-status-dot-selesai: var(--status-dot-selesai);
+    --color-status-dot-menunggu: var(--status-dot-menunggu);
+    --color-status-dot-batal: var(--status-dot-batal);
     --color-status-selesai: var(--status-selesai);
     --color-status-selesai-bg: var(--status-selesai-bg);
     --color-status-selesai-border: var(--status-selesai-border);
@@ -52,61 +64,78 @@
     --color-status-batal: var(--status-batal);
     --color-status-batal-bg: var(--status-batal-bg);
     --color-status-batal-border: var(--status-batal-border);
-    --radius-sm: calc(var(--radius) - 2px);
-    --radius-md: var(--radius);
-    --radius-lg: calc(var(--radius) + 2px);
-    --radius-xl: calc(var(--radius) + 4px);
+    --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+    --shadow-hover: 0 4px 12px rgba(16, 24, 40, 0.08);
+    --shadow-large: 0 12px 32px rgba(16, 24, 40, 0.12), 0 4px 12px rgba(16, 24, 40, 0.06);
+    --radius-sm: 6px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
 }
 
 :root {
-    /* Tema biru RM SIDU: primary blue-600, hover blue-700, latar lembut blue-50 */
-    --background: #f8fafc;
-    --foreground: #0f172a;
+    /* Tema biru RM SIDU (#1A3E8B) dan permukaan lavender-abu muda */
+    --background: #f5f6fb;
+    --surface-muted: #eceff8;
+    --foreground: #1c2033;
     --card: #ffffff;
-    --card-foreground: #0f172a;
+    --card-foreground: #1c2033;
     --popover: #ffffff;
-    --popover-foreground: #0f172a;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
+    --popover-foreground: #1c2033;
+    --primary: #1a3e8b;
+    --primary-hover: #163576;
+    --primary-active: #122c63;
     --primary-foreground: #ffffff;
-    --primary-soft: #eff6ff;
-    --primary-soft-foreground: #1e40af;
-    --secondary: #f1f5f9;
-    --secondary-foreground: #0f172a;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
-    --accent: #eff6ff;
-    --accent-foreground: #1e40af;
-    --destructive: #dc2626;
+    --primary-soft: #e7edf8;
+    --primary-soft-foreground: #1a3e8b;
+    --secondary: #eceff8;
+    --secondary-foreground: #1c2033;
+    --muted: #eceff8;
+    --muted-foreground: #6a7188;
+    --accent: #e7edf8;
+    --accent-foreground: #1a3e8b;
+    --destructive: #b91c1c;
     --destructive-foreground: #ffffff;
-    --border: #e2e8f0;
-    --input: #cbd5e1;
-    --ring: #3b82f6;
-    --chart-1: #2563eb;
-    --chart-2: #3b82f6;
-    --chart-3: #60a5fa;
-    --chart-4: #93c5fd;
-    --color-chart-5: #bfdbfe;
-    --radius: 0.375rem;
+    --destructive-soft: #fef2f2;
+    --destructive-border: #fecaca;
+    --nonaktif-bg: #f1f5f9;
+    --nonaktif-fg: #94a3b8;
+    --nonaktif-border: #e2e8f0;
+    --border: #e4e7f1;
+    --border-strong: #cbd1e3;
+    --input: #e4e7f1;
+    --ring: #1a3e8b;
+    --chart-1: #1a3e8b;
+    --chart-2: #5b7fc7;
+    --chart-3: #a9bde6;
+    --chart-4: #a9bde6;
+    --chart-5: #e7edf8;
+    --radius: 8px;
     --sidebar: #ffffff;
-    --sidebar-foreground: #0f172a;
-    --sidebar-primary: #2563eb;
+    --sidebar-foreground: #1c2033;
+    --sidebar-primary: #1a3e8b;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #eff6ff;
-    --sidebar-accent-foreground: #1e40af;
-    --sidebar-border: #e2e8f0;
-    --sidebar-ring: #3b82f6;
+    --sidebar-accent: #e7edf8;
+    --sidebar-accent-foreground: #1a3e8b;
+    --sidebar-border: #e4e7f1;
+    --sidebar-ring: #1a3e8b;
 
-    /* Status pesanan: warna semantik tertahan */
+    /* Status pesanan: chip lembut dengan titik */
     --status-selesai: #166534;
     --status-selesai-bg: #dcfce7;
     --status-selesai-border: #bbf7d0;
+    --status-dot-selesai: #16a34a;
     --status-menunggu: #92400e;
     --status-menunggu-bg: #fef3c7;
     --status-menunggu-border: #fde68a;
+    --status-dot-menunggu: #d97706;
     --status-batal: #991b1b;
     --status-batal-bg: #fee2e2;
     --status-batal-border: #fecaca;
+    --status-dot-batal: #dc2626;
+    --status-info-bg: #dbeafe;
+    --status-info: #1e40af;
 }
 
 @layer base {
@@ -128,13 +157,16 @@
         }
     }
     body {
-        @apply bg-background text-foreground text-sm antialiased;
+        @apply bg-background text-foreground text-sm leading-normal antialiased;
     }
     h1 {
-        @apply text-[24px] font-semibold tracking-tight;
+        @apply font-heading text-[26px] leading-tight font-semibold;
     }
     h2 {
-        @apply text-[18px] font-semibold;
+        @apply font-heading text-[18px] leading-tight font-semibold;
+    }
+    h3 {
+        @apply font-heading text-base leading-tight font-semibold;
     }
     button:not(:disabled),
     [role="button"]:not(:disabled) {
@@ -150,7 +182,7 @@
         box-shadow: none;
     }
     .shadow-floating {
-        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        box-shadow: var(--shadow-large);
     }
 }
 

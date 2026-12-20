@@ -10,7 +10,7 @@ export function urlFotoProduk(fotoUrl: string): string {
 }
 
 /**
- * Foto produk dengan placeholder netral (latar muted/slate-100 + ikon) bila tidak ada foto
+ * Foto produk dengan placeholder netral (latar surface-muted + ikon) bila tidak ada foto
  * atau gambar gagal dimuat.
  */
 export function FotoProduk({
@@ -18,11 +18,17 @@ export function FotoProduk({
   alt,
   className,
   ukuranIkon = "size-6",
+  width = 600,
+  height = 360,
+  loading = "lazy",
 }: {
   fotoUrl?: string | null
   alt: string
   className?: string
   ukuranIkon?: string
+  width?: number
+  height?: number
+  loading?: "lazy" | "eager"
 }) {
   const [gagal, setGagal] = useState(false)
 
@@ -35,7 +41,7 @@ export function FotoProduk({
       <div
         role="img"
         aria-label={`Tidak ada foto ${alt}`}
-        className={cn("flex items-center justify-center bg-muted text-muted-foreground", className)}
+        className={cn("flex items-center justify-center bg-surface-muted text-muted-foreground", className)}
       >
         <Package className={ukuranIkon} aria-hidden="true" />
       </div>
@@ -46,7 +52,9 @@ export function FotoProduk({
     <img
       src={urlFotoProduk(fotoUrl)}
       alt={alt}
-      loading="lazy"
+      width={width}
+      height={height}
+      loading={loading}
       decoding="async"
       onError={() => setGagal(true)}
       className={cn("object-cover", className)}
