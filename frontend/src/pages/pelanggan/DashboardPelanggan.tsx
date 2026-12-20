@@ -108,7 +108,7 @@ export default function DashboardPelanggan() {
               }
             />
           ) : (
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden py-0">
               <CardContent className="flex flex-col divide-y divide-border p-0">
                 {menunggu.map((p) => (
                   <div
@@ -166,7 +166,7 @@ export default function DashboardPelanggan() {
               }
             />
           ) : (
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden py-0">
               <CardContent className="flex flex-col divide-y divide-border p-0">
                 {terbaru.map((p) => (
                   <div key={p.id} className="flex items-center justify-between gap-3 px-5 py-4">

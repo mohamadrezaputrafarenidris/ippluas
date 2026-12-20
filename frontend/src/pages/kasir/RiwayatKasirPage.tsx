@@ -201,7 +201,7 @@ export default function RiwayatKasirPage() {
         <EmptyState pesan="Belum ada riwayat pada filter ini." />
       ) : (
         <>
-          <Card className="overflow-hidden">
+          <Card className="overflow-hidden py-0">
             <CardContent className="p-0">
               <Table>
                 <TableHeader>

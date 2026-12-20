@@ -122,7 +122,7 @@ export default function DashboardKasir() {
             }
           />
         ) : (
-          <Card className="overflow-hidden">
+          <Card className="overflow-hidden py-0">
             <CardContent className="flex flex-col divide-y divide-border p-0">
               {daftarMenunggu.slice(0, 5).map((p) => (
                 <Link

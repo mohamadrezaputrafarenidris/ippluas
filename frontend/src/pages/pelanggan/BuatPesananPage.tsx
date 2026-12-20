@@ -310,7 +310,7 @@ export default function BuatPesananPage() {
                     </span>
                   </div>
                   <div className="pt-3">
-                    <h2 className="truncate text-[15px] leading-snug font-semibold">{produk.nama}</h2>
+                    <div className="truncate text-[15px] leading-snug font-semibold">{produk.nama}</div>
                     <div className="text-xs text-muted-foreground">{produk.kode}</div>
                   </div>
                   <div className="mt-auto flex items-center justify-between gap-2 pt-3">

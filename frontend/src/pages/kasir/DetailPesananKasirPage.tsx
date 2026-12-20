@@ -175,7 +175,7 @@ export default function DetailPesananKasirPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="flex flex-col gap-6">
-          <Card className="overflow-hidden">
+          <Card className="overflow-hidden py-0">
             <CardHeader>
               <CardTitle>Item Pesanan</CardTitle>
             </CardHeader>

@@ -180,7 +180,7 @@ export default function DashboardPemilik() {
           </Card>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden py-0">
               <CardHeader>
                 <CardTitle>Produk Terlaris Hari Ini</CardTitle>
               </CardHeader>
@@ -215,7 +215,7 @@ export default function DashboardPemilik() {
               </CardContent>
             </Card>
 
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden py-0">
               <CardHeader>
                 <CardTitle>Stok Menipis</CardTitle>
               </CardHeader>
